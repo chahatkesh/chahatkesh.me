@@ -39,6 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${entry.title} — ${label}`,
       description: entry.summary,
+      type: "article",
+      publishedTime: entry.publishedAt,
+      modifiedTime: entry.publishedAt,
+      authors: [`https://${config.domainName}/about`],
     },
   });
 }
@@ -58,6 +62,8 @@ function ChangelogEntryJsonLd({
           headline: entry.title,
           description: entry.summary,
           datePublished: entry.publishedAt,
+          dateModified: entry.publishedAt,
+          mainEntityOfPage: `https://${config.domainName}/changelog/${entry.month}`,
           url: `https://${config.domainName}/changelog/${entry.month}`,
           author: {
             "@type": "Person",

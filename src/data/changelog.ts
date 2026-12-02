@@ -660,7 +660,7 @@ export const monthlyChangelog: MonthlyChangelog[] = [
     summary:
       "The most ambitious month yet: an admin system, cloud media, analytics, and a wave of new pages and content.",
     overview:
-      "December was a sprint in the truest sense — dozens of commits that turned a portfolio into a platform. An authenticated admin system went in, Cloudinary took over media, Google Analytics and Clarity started listening, and a Spotify Now Playing widget gave the site a heartbeat. New About, Experience, and About-This-Site pages gave everything room to breathe. If one month defined the site, it was this one.",
+      "December was a sprint in the truest sense — dozens of commits that turned a portfolio into a platform. An authenticated admin system went in, Cloudinary took over media, Google Analytics and Clarity started listening, and a Spotify Now Playing widget gave the site a heartbeat. New About, Experience, and Colophon pages gave everything room to breathe. If one month defined the site, it was this one.",
     stats: { commits: 42, files: 346 },
     changes: [
       {
@@ -691,7 +691,7 @@ export const monthlyChangelog: MonthlyChangelog[] = [
         type: "added",
         title: "Room to tell the story",
         description:
-          "Detailed experience pages with a timeline and carousel, a richer About section, and a new About-This-Site page covering the tech and design philosophy behind it all.",
+          "Detailed experience pages with a timeline and carousel, a richer About section, and a new Colophon page covering the tech and design philosophy behind it all.",
       },
       {
         type: "added",

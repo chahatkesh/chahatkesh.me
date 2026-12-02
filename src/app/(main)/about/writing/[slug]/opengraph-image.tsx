@@ -23,9 +23,17 @@ export default async function Image({ params }: Props) {
     notFound();
   }
 
+  const [year, month] = entry.date.split("-");
+  const monthLabel = new Date(
+    Number(year),
+    Number(month) - 1,
+    1,
+  ).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+
   return generateWritingOGImage({
     slug: entry.slug,
     title: entry.title,
     subtitle: entry.subtitle,
+    facts: [monthLabel, `${entry.readingTime} min read`, entry.tags[0] ?? ""],
   });
 }

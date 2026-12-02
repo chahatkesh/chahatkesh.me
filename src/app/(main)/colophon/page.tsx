@@ -56,15 +56,15 @@ const MetricsChart = dynamic(
 );
 
 export const metadata: Metadata = getSEOTags({
-  title: "About This Site",
+  title: "Colophon",
   description:
     "Stack, features, and design decisions behind this portfolio — Next.js, React, TypeScript, MongoDB.",
   openGraph: {
-    title: `About This Site — ${config.appName}`,
+    title: `Colophon — ${config.appName}`,
     description:
       "How chahatkesh.me is built — architecture, stack, and engineering decisions.",
   },
-  canonicalUrlRelative: "/site",
+  canonicalUrlRelative: "/colophon",
 });
 
 const LAYER_ICONS: Record<string, typeof FiLayers> = {
@@ -74,7 +74,7 @@ const LAYER_ICONS: Record<string, typeof FiLayers> = {
   Infrastructure: FiZap,
 };
 
-const SitePage = async () => {
+const ColophonPage = async () => {
   const commitCount = await getCommitCount();
 
   // Featured tech stack items (priority 1)
@@ -104,13 +104,13 @@ const SitePage = async () => {
     <div className="space-y-8">
       {renderBreadcrumbSchema([
         { name: "Home", url: "/" },
-        { name: "About This Site", url: "/site" },
+        { name: "Colophon", url: "/colophon" },
       ])}
 
       <PageHeader
         breadcrumbs={[
           { name: "Home", url: "/" },
-          { name: "About This Site", url: "/site" },
+          { name: "Colophon", url: "/colophon" },
         ]}
         title="Under the Hood"
         subtitle="Stack, patterns, and the trade-offs behind this site."
@@ -709,4 +709,4 @@ const SitePage = async () => {
   );
 };
 
-export default SitePage;
+export default ColophonPage;

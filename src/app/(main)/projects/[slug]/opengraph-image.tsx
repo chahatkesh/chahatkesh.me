@@ -1,7 +1,6 @@
 import { projects } from "~/data/projects";
 import { generateOGImageResponse, OG_IMAGE_SIZE } from "~/lib/og-template";
 import { notFound } from "next/navigation";
-import { OG_MAX_TAGS } from "~/constants";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
@@ -21,11 +20,10 @@ export default async function Image({ params }: Props) {
   }
 
   return generateOGImageResponse({
+    eyebrow: "Project",
     title: project.title,
-    subtitle: project.tagline,
-    description: project.description,
-    badge: "Project",
-    tags: project.stacks.slice(0, OG_MAX_TAGS),
+    line: project.tagline,
+    facts: [...project.stacks.slice(0, 3), project.datePublished.slice(0, 4)],
   });
 }
 

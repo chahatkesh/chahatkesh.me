@@ -6,9 +6,6 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Places",
-    subtitle: "Pins on the map",
-    description: "Places I've visited — dates and short notes on each pin.",
-    badge: "Places",
-    tags: ["Map", "Travel"],
+    line: "Places I've visited, with a date and a note on each pin.",
   });
 }

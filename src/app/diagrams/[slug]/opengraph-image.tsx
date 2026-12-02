@@ -28,10 +28,9 @@ export default async function Image({ params }: Props) {
   }
 
   return generateOGImageResponse({
+    eyebrow: "Diagram",
     title: diagram.title,
-    subtitle: "Shared Mermaid diagram",
-    description: `${diagram.title} — interactive Mermaid diagram from chahatkesh.me`,
-    badge: "Diagram",
-    tags: ["Mermaid", "Public"],
+    line: "An interactive Mermaid diagram.",
+    facts: ["Mermaid"],
   });
 }

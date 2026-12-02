@@ -179,11 +179,30 @@ export function writingToMarkdown(
   ].join("\n");
 }
 
-export const LLM_MARKDOWN_HEADERS = {
-  "Content-Type": "text/markdown; charset=utf-8",
-  "Cache-Control":
-    "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-} as const;
+/**
+ * Markdown responses agents fetch directly.
+ * `index: false` marks derivative files (essay twins, the full archive) so
+ * search keeps the HTML URL. The body stays fetchable; this is not a disallow.
+ */
+export function llmMarkdownHeaders(options?: {
+  canonicalPath?: string;
+  index?: boolean;
+}) {
+  const base = `https://${config.domainName}`;
+  const links = [`<${base}/llms.txt>; rel="describedby"; type="text/markdown"`];
+
+  if (options?.canonicalPath) {
+    links.push(`<${base}${options.canonicalPath}>; rel="canonical"`);
+  }
+
+  return {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Cache-Control":
+      "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+    Link: links.join(", "),
+    ...(options?.index === false ? { "X-Robots-Tag": "noindex, follow" } : {}),
+  };
+}
 
 async function readWritingSource(slug: string) {
   if (!SLUG_PATTERN.test(slug)) return null;

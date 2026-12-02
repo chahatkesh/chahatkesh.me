@@ -17,29 +17,15 @@ import { MotionDiv } from "./motion-wrapper";
 import { cn } from "~/lib/utils";
 import { getLinkIcon } from "~/lib/link-icons";
 
-type CategoryFilter =
-  | "all"
-  | "project"
-  | "achievement"
-  | "learning"
-  | "writing"
-  | "work"
-  | "travel"
-  | "hackathon"
-  | "workshop"
-  | "other";
+type CategoryFilter = "all" | "build" | "work" | "events" | "writing" | "life";
 
 const categories: { value: CategoryFilter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "project", label: "Project" },
-  { value: "achievement", label: "Achievement" },
-  { value: "learning", label: "Learning" },
-  { value: "writing", label: "Writing" },
+  { value: "build", label: "Build" },
   { value: "work", label: "Work" },
-  { value: "travel", label: "Travel" },
-  { value: "hackathon", label: "Hackathon" },
-  { value: "workshop", label: "Workshop" },
-  { value: "other", label: "Other" },
+  { value: "events", label: "Events" },
+  { value: "writing", label: "Writing" },
+  { value: "life", label: "Life" },
 ];
 
 const TimelineComponent = ({

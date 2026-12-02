@@ -566,7 +566,8 @@ export const pages: PageEntry[] = [
   {
     path: "/llms.txt",
     name: "llms.txt",
-    description: "Markdown index of the site for language models",
+    description:
+      "Curated Markdown index for agents, in the llms.txt v2.1 format",
     renderType: "SSG",
   },
   {
@@ -579,12 +580,6 @@ export const pages: PageEntry[] = [
     path: "/about/gym",
     name: "Gym",
     description: "Training logs, rings, heatmap, and progress photos",
-    renderType: "Static",
-  },
-  {
-    path: "/about/designing",
-    name: "Designing",
-    description: "Design explorations, UI studies, and visual thinking",
     renderType: "Static",
   },
   {
@@ -612,8 +607,8 @@ export const pages: PageEntry[] = [
     renderType: "SSG",
   },
   {
-    path: "/site",
-    name: "About This Site",
+    path: "/colophon",
+    name: "Colophon",
     description: "The page you're reading — meta technical deep-dive",
     renderType: "ISR",
   },
@@ -734,12 +729,12 @@ export const pages: PageEntry[] = [
 export const codebaseMetrics: CodebaseMetric[] = [
   {
     label: "Total Lines of Code",
-    value: "41,750+",
+    value: "42,087+",
     description: "TypeScript + TSX + CSS",
   },
   {
     label: "Components",
-    value: "133",
+    value: "134",
     description: "Across 8 categories: ui, shared, features, sections, etc.",
   },
   {

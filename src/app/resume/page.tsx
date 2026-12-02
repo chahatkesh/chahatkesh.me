@@ -14,6 +14,7 @@ export const metadata: Metadata = getSEOTags({
       "Engineer · Builder · Explorer. CV covering experience at Layr, Zenbase, and beyond.",
   },
   canonicalUrlRelative: "/resume",
+  noIndex: true,
 });
 
 export default function ResumePage() {

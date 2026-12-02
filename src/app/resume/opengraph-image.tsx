@@ -7,10 +7,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Resume",
-    subtitle: config.appDesignation,
-    description:
-      "CV of Chahat Kesharwani — engineer and co-founder of Layr. Experience, projects, and skills.",
-    badge: "Resume",
-    tags: ["Layr", "Engineer", "Full Stack", "AI Products"],
+    line: config.appDesignation,
+    facts: ["Layr", "Zenbase", "NIT Jalandhar"],
   });
 }

@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       config.appName,
     ],
     openGraph: {
+      type: "video.other",
       title: video.title,
       description: openGraphDescription,
       images: [

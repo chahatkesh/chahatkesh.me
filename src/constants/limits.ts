@@ -35,10 +35,6 @@ export const SWR_ERROR_RETRY_INTERVAL_MS = 5_000;
 export const CAROUSEL_SCROLL_AMOUNT = 340;
 export const TIMELINE_SCROLL_AMOUNT = 150;
 
-// OG Image
-export const OG_DESCRIPTION_MAX_LENGTH = 150;
-export const OG_MAX_TAGS = 5;
-
 // GitHub calendar
 export const GITHUB_CALENDAR_FONT_SIZE = 12;
 

@@ -130,15 +130,7 @@ const MONTH_LABELS = [
   "Dec",
 ] as const;
 
-const LIFE_CATEGORIES = new Set([
-  "achievement",
-  "learning",
-  "travel",
-  "hackathon",
-  "workshop",
-  "other",
-  "project",
-]);
+const LIFE_CATEGORIES = new Set(["build", "events", "life"]);
 
 export function parseISODate(value: string): Date {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);

@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: entry.date,
       modifiedTime: entry.date,
+      authors: [`https://${config.domainName}/about`],
       tags: entry.tags,
     },
   });
@@ -80,9 +81,12 @@ export default async function WritingEntryPage({ params }: Props) {
             datePublished: entry.date,
             dateModified: entry.date,
             url: `https://${config.domainName}/about/writing/${entry.slug}`,
+            mainEntityOfPage: `https://${config.domainName}/about/writing/${entry.slug}`,
+            inLanguage: config.seo.language,
             image: `https://${config.domainName}/about/writing/${entry.slug}/opengraph-image`,
             author: {
               "@type": "Person",
+              "@id": `https://${config.domainName}/#person`,
               name: config.appName,
               url: `https://${config.domainName}`,
             },

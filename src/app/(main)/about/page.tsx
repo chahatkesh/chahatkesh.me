@@ -7,23 +7,24 @@ import {
   OutsideTheScreen,
   ProfessionalExperience,
 } from "~/components/sections";
-import chahat from "~/assets/images/chahat.jpeg";
+import { ImagePreview } from "~/components/sections/image-preview";
+import { badgeClass, PreviewBadge } from "~/components/shared/preview-badge";
+import { LinkPreviewImage } from "~/components/features/link-preview-image";
 import workspaceImage from "~/assets/images/workspace-desk.jpg";
 import illustration from "~/assets/images/illustration.png";
+import layr from "~/assets/images/experience/Layr.svg";
+import zenbase from "~/assets/images/experience/Zenbase.png";
+import annam from "~/assets/images/experience/AnnamAI.png";
+import annamPhoto from "~/assets/images/preview/annam.jpg";
+import hackathon from "~/assets/images/preview/hackathon.jpg";
+import resume from "~/assets/images/preview/resume.png";
 import { PageHeader } from "~/components/shared";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "~/components/ui";
+import { ChevronRight, Route, Trophy } from "lucide-react";
+import { FaGoogleDrive } from "react-icons/fa6";
 import { type Metadata } from "next";
 import config from "~/config";
-import { LinkPreviewImage } from "~/components/features/link-preview-image";
-import { getOgImageUrlsForLinks } from "~/lib/og";
-import { currentProjects, deskSetup, portfolioVersions } from "~/data/about";
+import { deskSetup, portfolioVersions } from "~/data/about";
 
 export const metadata: Metadata = getSEOTags({
   title: "About",
@@ -37,15 +38,7 @@ export const metadata: Metadata = getSEOTags({
   canonicalUrlRelative: "/about",
 });
 
-const AboutPage = async () => {
-  const visibleProjects = currentProjects.filter(
-    (project) => project.showInAbout,
-  );
-
-  // Resolve Open Graph preview images for current-work links in one reusable pass.
-  const currentProjectPreviewsByUrl =
-    await getOgImageUrlsForLinks(visibleProjects);
-
+const AboutPage = () => {
   return (
     <div className="space-y-8">
       {renderBreadcrumbSchema([
@@ -65,71 +58,125 @@ const AboutPage = async () => {
       <section className="space-y-4">
         {/* Hero Section */}
         <div className="space-y-14">
-          <section aria-label="About Me">
-            <div className="grid gap-6 sm:gap-6 md:grid-cols-3 md:items-stretch">
-              <div className="order-2 space-y-4 sm:order-1 md:col-span-2">
-                <p className={typo({ variant: "paragraph", font: "sans" })}>
-                  I&apos;ve been building since before I had a good reason to.
-                  Websites, tools, startups that didn&apos;t work, startups that
-                  did. Every project taught me something a textbook
-                  couldn&apos;t.
-                </p>
+          <section
+            aria-label="About Me"
+            className="space-y-4 text-justify text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8"
+          >
+            <p>
+              I&apos;ve been building things since before I had a good reason
+              to. It started with websites and small tools, then a few startups,
+              some that didn&apos;t work and a few that did. I&apos;m an
+              engineering student at{" "}
+              <strong className="font-medium text-foreground">
+                NIT Jalandhar
+              </strong>
+              , still learning the same way I started: by making things, then
+              figuring out what breaks.
+            </p>
 
-                <p className={typo({ variant: "paragraph", font: "sans" })}>
-                  Late-night side projects, AI research at IIT Ropar, hackathon
-                  wins, a founding engineer role at a Singapore-based startup,
-                  and now co-founding Layr. Each step has been less about the
-                  destination and more about how much I could learn before the
-                  next one.
-                </p>
-
-                <p className={typo({ variant: "paragraph", font: "sans" })}>
-                  What excites me isn&apos;t just the technology. It&apos;s the
-                  architecture. How systems fit together. How fast a focused
-                  team can ship without breaking things. How good design and
-                  good engineering are actually the same discipline.
-                </p>
-
-                <p className={typo({ variant: "paragraph", font: "sans" })}>
-                  I want to build AI products that reduce unnecessary human
-                  effort, and I&apos;m looking to contribute to meaningful
-                  problems where I can work across product, design, and
-                  engineering—not just execute tickets. If you want the full
-                  picture, start with my{" "}
-                  <Link
-                    href="/resume"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-inline"
-                  >
-                    Resume
-                  </Link>{" "}
-                  or explore{" "}
-                  <Link href="/about/journey" className="link-inline">
-                    My Storyline
-                  </Link>
-                  .
-                </p>
-              </div>
-
-              <div className="order-1 w-full sm:order-2 md:h-full">
-                <div className="relative aspect-[4/5] w-full md:aspect-auto md:h-full">
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 -z-10 rounded-md bg-brand"
-                  />
+            <p>
+              Over time, the projects got more serious. At{" "}
+              <PreviewBadge
+                name="Annam.ai"
+                preview={
                   <Image
-                    alt="Chahat Kesharwani profile picture"
-                    src={chahat}
-                    fill
-                    placeholder="blur"
-                    sizes="(min-width: 768px) 280px, 100vw"
-                    className="object-cover object-[center_18%] -rotate-2 rounded-md shadow-md md:-rotate-3"
-                    priority
+                    src={annamPhoto}
+                    alt="Photo from Annam.ai"
+                    sizes="320px"
+                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
                   />
-                </div>
-              </div>
-            </div>
+                }
+                logo={annam}
+                tint="bg-emerald-500/15"
+              />
+              , I worked on agricultural AI at IIT Ropar, first as a research
+              intern and later as an entrepreneur in residence, taking
+              prototypes closer to systems people could actually use.
+            </p>
+
+            <p>
+              I&apos;ve always enjoyed building under constraints, too. A few{" "}
+              <ImagePreview
+                label="Hackathon photo preview"
+                preview={
+                  <Image
+                    src={hackathon}
+                    alt="Photo from a hackathon"
+                    sizes="320px"
+                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+                  />
+                }
+                className={`${badgeClass} bg-violet-500/15`}
+              >
+                <Trophy aria-hidden="true" className="size-4 text-warning" />
+                hackathon wins
+              </ImagePreview>{" "}
+              came from that same instinct: take an idea, build a working
+              prototype, and make it happen before the weekend ends.
+            </p>
+
+            <p>
+              Later, I joined{" "}
+              <PreviewBadge name="Zenbase" logo={zenbase} tint="bg-muted" /> in
+              Singapore as a founding engineer, building tools that helped
+              real-estate agents manage their day-to-day work. I also co-founded{" "}
+              <PreviewBadge
+                name="Layr"
+                preview={
+                  <LinkPreviewImage
+                    previewImage="https://uselayr.com/og?title=Know+what+to+build+next.&subtitle=The+AI+product+decision+layer.&variant=default"
+                    alt="Layr: Know what to build next"
+                    sizes="320px"
+                  />
+                }
+                href="https://uselayr.com/"
+                logo={layr}
+                tint="bg-orange-500/15"
+              />
+              , a product designed to connect product decisions back to the
+              customer feedback that inspired them. We built something
+              technically strong, but it didn&apos;t work out. That experience
+              taught me as much as the things that did.
+            </p>
+
+            <p>
+              What stays with me is the shape of the work. I care about how the
+              pieces of a system fit together, and how little effort a person
+              should have to spend once they do. Design and engineering feel
+              like one discipline to me because both involve decisions you have
+              to live with after something ships.
+            </p>
+
+            <p>
+              The longer version of the journey is in{" "}
+              <Link
+                href="/about/journey"
+                className={`${badgeClass} bg-sky-500/15`}
+              >
+                <Route aria-hidden="true" className="size-4" />
+                My Storyline
+              </Link>
+              . The work itself is documented in my{" "}
+              <ImagePreview
+                label="Résumé preview"
+                preview={
+                  <Image
+                    src={resume}
+                    alt="Chahat Kesharwani’s résumé"
+                    sizes="320px"
+                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+                  />
+                }
+                href={config.resumeUrl ?? "/resume"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${badgeClass} bg-yellow-400/25`}
+              >
+                <FaGoogleDrive aria-hidden="true" className="size-4" />
+                résumé
+              </ImagePreview>
+              .
+            </p>
           </section>
 
           {/* My Workspace Section */}
@@ -167,63 +214,6 @@ const AboutPage = async () => {
           {/* Professional Experience Section */}
           <ProfessionalExperience />
 
-          {/* Current Work Section */}
-          <section className="mt-10 space-y-6" aria-label="Current Work">
-            <h2 className={typo({ variant: "h2" })}>
-              What I&apos;m Building Right Now
-            </h2>
-
-            <div className="mt-4 grid gap-6 sm:grid-cols-1">
-              {visibleProjects.map((project, index) => {
-                const previewImage = currentProjectPreviewsByUrl[project.url];
-
-                return (
-                  <TooltipProvider key={project.title}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Link
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="el-focus-styles group block rounded-lg"
-                        >
-                          <div
-                            className={cn(
-                              "flex flex-col gap-4 overflow-hidden rounded-lg border border-border bg-card/50 p-4 transition-all duration-300 hover:border-muted-foreground/30 hover:shadow-lg hover:shadow-black/20 sm:gap-5 sm:p-5",
-                              index % 2 === 0
-                                ? "sm:flex-row"
-                                : "sm:flex-row-reverse",
-                            )}
-                          >
-                            {previewImage && (
-                              <LinkPreviewImage
-                                previewImage={previewImage}
-                                alt={`${project.title} preview`}
-                                sizes="(max-width: 640px) 100vw, 224px"
-                                className="shrink-0 rounded-md border border-border/60 sm:aspect-auto sm:w-52 sm:self-stretch sm:-mb-5 sm:rounded-b-none sm:border-b-0 md:w-56"
-                              />
-                            )}
-                            <div className="flex-1 sm:py-1">
-                              <h3 className="font-ubuntu text-base font-medium text-foreground mb-3">
-                                {project.title}
-                              </h3>
-                              <p className="text-sm text-muted-foreground">
-                                {project.description}
-                              </p>
-                            </div>
-                          </div>
-                        </Link>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Click to view</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
-            </div>
-          </section>
-
           {/* Let's Connect Section */}
           <section className="mt-10 space-y-6" aria-label="Let's Connect">
             <h2 className={typo({ variant: "h2" })}>Get in Touch</h2>
@@ -257,7 +247,7 @@ const AboutPage = async () => {
                 href="/links"
                 className="el-focus-styles group block rounded-lg"
               >
-                <div className="h-full rounded-lg border border-border bg-card/50 p-6 transition-all duration-300 hover:border-muted-foreground/30 hover:bg-muted/50 hover:shadow-lg hover:shadow-black/20">
+                <div className="h-full rounded-lg border border-border bg-card/50 p-6 transition-all duration-300 hover:border-muted-foreground/30 hover:bg-muted/50">
                   <div className="mb-3 flex items-center gap-3">
                     <h3 className="font-ubuntu text-base font-medium text-foreground">
                       All My Links

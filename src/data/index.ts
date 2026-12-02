@@ -6,18 +6,8 @@
  */
 
 // About page data
-export {
-  currentProjects,
-  hobbies,
-  deskSetup,
-  portfolioVersions,
-} from "./about";
-export type {
-  CurrentProject,
-  Hobby,
-  DeskItem,
-  PortfolioVersion,
-} from "./about";
+export { hobbies, deskSetup, portfolioVersions } from "./about";
+export type { Hobby, DeskItem, PortfolioVersion } from "./about";
 
 // Experience data
 export { experiences } from "./experience";

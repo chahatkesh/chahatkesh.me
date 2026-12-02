@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 import dbConnect from "~/lib/mongodb";
 import SharedFile from "~/models/shared-file";
 import { generateOGImageResponse, OG_IMAGE_SIZE } from "~/lib/og-template";
-import config from "~/config";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
@@ -42,17 +41,11 @@ export default async function Image({ params }: Props) {
 
   const format = (file.format || "").toUpperCase();
   const formattedSize = formatBytes(file.bytes);
-  const tags = [format, formattedSize].filter(Boolean);
-  const description =
-    format && formattedSize
-      ? `${format} · ${formattedSize} — shared by ${config.appName}.`
-      : `A file shared by ${config.appName}.`;
 
   return generateOGImageResponse({
+    eyebrow: "File",
     title: file.fileName,
-    subtitle: format ? `${format} file` : "Shared file",
-    description,
-    badge: "Shared file",
-    tags,
+    line: "Shared from this site.",
+    facts: [format, formattedSize],
   });
 }

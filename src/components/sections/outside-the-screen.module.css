@@ -1,0 +1,82 @@
+/*
+ * Desktop: the icon sits on the page. Hover fills the frame with the
+ * photograph and brings the caption up in the bottom-right, on a fade
+ * so the words stay readable. Touch screens that can show this frame
+ * keep the photograph and caption visible, since they cannot hover.
+ */
+
+.photo {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.veil {
+  opacity: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.88) 0%,
+    rgb(0 0 0 / 0.72) 34%,
+    transparent 62%
+  );
+  transition: opacity 0.45s ease;
+}
+
+.caption {
+  opacity: 0;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+  transform: translateY(0.4rem);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mark {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 5.75rem;
+  height: 5.75rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.card:hover .photo,
+.card:focus-visible .photo {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card:hover .veil,
+.card:focus-visible .veil,
+.card:hover .caption,
+.card:focus-visible .caption {
+  opacity: 1;
+}
+
+.card:hover .caption,
+.card:focus-visible .caption {
+  transform: translateY(0);
+}
+
+.card:hover .mark,
+.card:focus-visible .mark {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .photo,
+  .veil,
+  .caption {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mark {
+    opacity: 0;
+  }
+}

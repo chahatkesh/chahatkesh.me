@@ -3,6 +3,7 @@ import config from "~/config";
 import ThemeLamp from "~/components/layout/theme-lamp";
 import { themeBootstrap } from "~/lib/color-scheme";
 import { getSEOTags, renderSchemaTags } from "~/lib/seo";
+import { getSiteLastModified } from "~/lib/site-dates";
 import { cn } from "~/lib/utils";
 import RootProviders from "~/providers";
 import "~/styles/globals.css";
@@ -20,11 +21,13 @@ export const viewport = {
 
 export const metadata = getSEOTags();
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const dateModified = await getSiteLastModified();
+
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
@@ -46,7 +49,7 @@ export default function RootLayout({
         )}
       >
         <div aria-hidden="true" className="header-sky" />
-        {renderSchemaTags()}
+        {renderSchemaTags(dateModified)}
         <GoogleAnalytics />
         <MicrosoftClarity />
 

@@ -13,16 +13,7 @@ export interface TimelineEvent {
   endDate?: string;
   title: string;
   description?: string;
-  category:
-    | "project"
-    | "achievement"
-    | "learning"
-    | "writing"
-    | "work"
-    | "travel"
-    | "hackathon"
-    | "workshop"
-    | "other";
+  category: "build" | "work" | "events" | "writing" | "life";
   links?: TimelineLink[];
   location?: string;
 }
@@ -41,7 +32,7 @@ export const timelineEvents: TimelineEvent[] = [
   //   startDate: '',
   //   title: '',
   //   description: '',
-  //   category: 'other',
+  //   category: 'build',
   //   links: [
   //     { title: '', url: '', icon: '' },
   //   ],
@@ -53,7 +44,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Minor Project Completion",
     description:
       "Completed my Minor Project, an Intelligent Pesticide Sprinkling System that detects tomato-leaf infection severity using an ESP32-CAM and Google Gemini, then sprays pesticide proportionally to reduce waste while logging every scan to a live dashboard. Presented the project and poster at the Phase-II evaluation at NIT Jalandhar.",
-    category: "project",
+    category: "build",
     links: [
       {
         title: "CodeBase",
@@ -74,7 +65,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Co-founded Layr",
     description:
       "Co-founded Layr, the AI product decision layer that connects signals across conversations, tickets, calls, support, and product docs, then turns that context into evidence-backed priorities, specs, and task drafts. Leading product clarity, user experience, and problem framing while building with the founding team.",
-    category: "project",
+    category: "work",
     links: [
       {
         title: "Visit Layr",
@@ -90,7 +81,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Attended YC Startup School India",
     description:
       "Attended Y Combinator's first Startup School India in Bengaluru, joining thousands of founders, engineers, and builders for talks from YC partners and Indian startup founders. Learned a lot about founder mindset, speed, and how AI-era teams need to build, iterate, and ship faster.",
-    category: "learning",
+    category: "events",
     links: [
       {
         title: "Event",
@@ -111,7 +102,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Participated in OpenAI Codex Hackathon Bengaluru",
     description:
       "Participated in OpenAI Codex Hackathon Bengaluru, a one-day builder event with OpenAI and GrowthX for 100 selected developers focused on shipping ambitious products with Codex. Our team built FuseKit, a self-growing API marketplace where Codex can discover, call, bill, and generate new API tools through MCP.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Event",
@@ -133,7 +124,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Event Coordinator (Organiser) at HackMol 7.0",
     description:
       "Led HackMol 7.0 as Event Coordinator, managing end-to-end execution including registrations, hackspaces, and ceremonies. Ensured smooth coordination by interacting closely with teams. Handled 3000+ registrations and 450+ PPTs, shortlisting 60 teams (200+ participants) for the offline round, while working through 60+ hours of continuous execution. Built strong leadership and coordination skills while contributing to a growing tech community.",
-    category: "hackathon",
+    category: "events",
     links: [
       { title: "HackMol 7.0", url: "https://hackmol.com/", icon: "website" },
       {
@@ -151,7 +142,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Spiritual Trip to Shree Mata Vaishno Devi Temple",
     description:
       "A spiritual journey to the revered Shree Mata Vaishno Devi Temple in Katra, Jammu & Kashmir. The trip was filled with devotion, tranquility, and memorable moments shared with friends at one of the most sacred pilgrimage sites in India.",
-    category: "travel",
+    category: "life",
     location: "Katra, Jammu & Kashmir, India",
   },
   {
@@ -171,7 +162,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Volunteer at Hackmol 6.0",
     description:
       "Volunteered at Hackmol 6.0, one of North India’s largest hackathons, hosted during Utakansh — the techno-cultural fest of the college. Supported onsite execution for 400+ participants, gaining hands-on experience in event coordination and community management.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Post",
@@ -189,7 +180,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Attended Startup Mahakumbh at Bharat Mandapam",
     description:
       "Visited Bharat Mandapam, Delhi with Davinder and Vatsal to attend Startup Mahakumbh. Witnessed an ocean of startups, innovative ideas, and emerging technologies, making it an inspiring exposure to India’s growing startup ecosystem.",
-    category: "workshop",
+    category: "events",
     links: [
       {
         title: "View Post",
@@ -206,7 +197,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Spiritual Trip to Mathura & Vrindavan",
     description:
       "Went on a spiritual trip to Mathura, Vrindavan, and Barsana with four friends. The journey was filled with devotion, peaceful moments, and meaningful experiences at some of the most sacred places of Lord Krishna.",
-    category: "travel",
+    category: "life",
     location: "Vrindavan, Uttar Pradesh, India",
   },
   {
@@ -216,7 +207,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Bike Trip to Jibhi & Raghupur Fort Trek",
     description:
       "Went on a bike trip from NIT Jalandhar to Jibhi, Himachal Pradesh with three friends. Trekked to Raghupur Fort at around 12,000 ft, experienced local Himachali food, and enjoyed the thrill of riding through mountain roads.",
-    category: "travel",
+    category: "life",
     location: "Jibhi, Himachal Pradesh, India",
   },
   {
@@ -226,7 +217,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Himachal Trip & Paragliding at Bir Billing",
     description:
       "Went on a road trip with three friends exploring Manali, Atal Tunnel, Gramphu, Kasol, Manikaran, Bir, and Billing. Experienced paragliding at Bir Billing, known as the paragliding capital of India, making it a perfect mix of adventure, travel, and unforgettable memories.",
-    category: "travel",
+    category: "life",
     location: "Himachal Pradesh, India",
   },
   {
@@ -236,7 +227,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Visit to Shri Mata Vaishno Devi Temple",
     description:
       "Visited Mata Vaishno Devi Temple in Katra, Jammu with two of the most special people. A peaceful and memorable journey filled with devotion, reflection, and gratitude.",
-    category: "travel",
+    category: "life",
     location: "Katra, Jammu & Kashmir, India",
   },
   {
@@ -246,7 +237,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Visit to Shri Mata Vaishno Devi Temple",
     description:
       "Visited Mata Vaishno Devi in Katra during the second semester of college with a group of 12 friends. The trip was a memorable blend of devotion, friendship, and shared experiences.",
-    category: "travel",
+    category: "life",
     location: "Katra, Jammu & Kashmir, India",
   },
   {
@@ -255,7 +246,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Launched OpenLearn V2",
     description:
       "Launched OpenLearn V2 with an improved user experience and several new features, focusing on better usability, smoother learning flows, and a more scalable foundation for the community.",
-    category: "project",
+    category: "build",
     links: [
       {
         title: "Launch Post",
@@ -276,7 +267,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Attended SMX Tour – Seedhe Maut Live",
     description:
       "Attended the Seedhe Maut SMX Tour in Chandigarh and experienced the duo live for the first time. Being in the moshpit and singing along with thousands of fans captured the raw energy and vibe of a live hip-hop concert.",
-    category: "other",
+    category: "life",
     links: [
       {
         title: "Highlights",
@@ -292,7 +283,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Started B.Tech at NIT Jalandhar",
     description:
       "Began my undergraduate journey at Dr. B. R. Ambedkar National Institute of Technology, Jalandhar, pursuing a B.Tech degree and stepping into a new phase of learning, growth, and exploration.",
-    category: "learning",
+    category: "life",
     links: [
       {
         title: "View Post",
@@ -309,7 +300,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Built LPG Leakage Detection System",
     description:
       "Worked on an LPG Leakage Detection System using an MQ-2 sensor and Arduino. The system detects gas leaks, triggers an alarm, cuts off the simulated power supply, and activates an exhaust fan to reduce risk. A simple yet effective automation project focused on household safety.",
-    category: "project",
+    category: "build",
     links: [
       {
         title: "View Post",
@@ -326,7 +317,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "9 Days of Exploration – IOTA Community",
     description:
       "Organized the 9 Days of Exploration session series under the IOTA community from January 4–12, 2025. The initiative connected with 300+ first-year students, helping them explore domains like Web, App Dev, UI/UX, ML, DSA, DevOps, Cybersecurity, and more.",
-    category: "workshop",
+    category: "events",
     links: [
       {
         title: "Session Website",
@@ -347,7 +338,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Participated in Code Kshetra 2.0",
     description:
       "Participated in Code Kshetra 2.0, a 36-hour national hackathon where our team built Satark AI, an AI-powered legal assistant designed to simplify legal workflows using GenAI and RAG. We made it to the offline finalist round among thousands of participants, gaining hands-on experience, new connections, and a memorable learning journey.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Devfolio",
@@ -368,7 +359,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Participated in HackTU 6.0",
     description:
       "Participated in a 24-hour hackathon at Thapar University, where we built ServoLend, an AI-driven loan origination platform. The project used LangChain, Gemini, ML-based risk assessment, Google Auth, and a dual backend with Node.js and FastAPI. It was a fast-paced experience filled with teamwork, late-night debugging, and rapid problem-solving.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Devfolio",
@@ -411,7 +402,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "2nd Place – Level SuperMind National Hackathon",
     description:
       "Won 2nd place at Level SuperMind’s National Hackathon in Mumbai among 23,000+ participants. Our team built SoulBuddy, an AI-powered spiritual guide trained on 30,000+ data points within 15 hours. I contributed to the UI and frontend. The project received strong appreciation from the judging panel for its design, functionality, and real-time chatbot experience.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "CodeBase",
@@ -434,7 +425,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Joined GDGC NITJ as Core Member",
     description:
       "Became a core member of Google Developer Group on Campus NIT Jalandhar, contributing to the UI/UX and Web Development team and supporting design and development initiatives within the community.",
-    category: "achievement",
+    category: "events",
     links: [
       {
         title: "View Post",
@@ -455,7 +446,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Automated Refractive Index Measurement System",
     description:
       "Built an automated optical system that measures the refractive index of liquids using a hollow prism and real-time image processing. The setup used an ESP32-CAM to track laser deviation and OpenCV to detect the beam shift, calculate the deviation angle, and compute the refractive index using Snell’s Law.",
-    category: "project",
+    category: "build",
     links: [
       {
         title: "View Post",
@@ -471,7 +462,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Winner – AWS Partner Track at HackCBS 8.0",
     description:
       "Won the AWS Partner Track at HackCBS 8.0 with our project Swasya AI. Participated in the 24-hour hackathon at Saheed Sukhdev College of Business Studies, where we built an AI-powered tool that listens to patient conversations, extracts key details, and generates quick medical summaries to support doctors before consultations. Our team was awarded a $250 cash prize for the win.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Devfolio",
@@ -492,7 +483,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Product Presentation to GOI & MeitY Delegation",
     description:
       "Presented our Agri-Tech work during a strategic meeting with leaders from the Government of India, IIT Ropar, and MeitY. Shared insights, discussed impact, and showcased how our work can support the agriculture ecosystem.",
-    category: "achievement",
+    category: "events",
     links: [
       {
         title: "View Post (MeitY)",
@@ -535,7 +526,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: "Mentor at Bit N Build Punjab Round",
     description:
       "Invited as a mentor for the Bit N Build Punjab Round at Thapar University. Guided 30+ teams across 120+ participants, helping them refine ideas, improve prototypes, and navigate the hackathon process.",
-    category: "hackathon",
+    category: "events",
     links: [
       {
         title: "Event Details",
@@ -595,7 +586,7 @@ const projectTimelineEvents: TimelineEvent[] = projects.map((project) => {
     startDate: project.datePublished,
     title: project.title,
     description: project.timelineDescription,
-    category: "project" as const,
+    category: "build" as const,
     links,
     location: "Remote",
   };

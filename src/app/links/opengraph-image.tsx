@@ -6,10 +6,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Links",
-    subtitle: "Every place I exist online",
-    description:
-      "GitHub, socials, resume, and ways to reach me — pick your platform.",
-    badge: "Links",
-    tags: ["GitHub", "LinkedIn", "Twitter", "Email"],
+    line: "Resume, work, writing, and the places to reach me.",
+    facts: ["Resume", "Projects", "GitHub", "LinkedIn"],
   });
 }

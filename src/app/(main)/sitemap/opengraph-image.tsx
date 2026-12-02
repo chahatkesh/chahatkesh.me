@@ -6,9 +6,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Sitemap",
-    subtitle: "Every public URL",
-    description:
-      "The same pages search engines get from sitemap.xml, listed for people.",
-    badge: "Sitemap",
+    line: "Every public URL, in the same order as the XML sitemap.",
+    facts: ["Projects", "Writing", "Experience"],
   });
 }

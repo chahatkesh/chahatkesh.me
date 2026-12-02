@@ -3,7 +3,7 @@ import { type ConfigProps } from "./types/config";
 export const config = {
   appName: "Chahat Kesharwani",
   appDesignation: "Engineer · Builder · Explorer",
-  appDescription: `I'm Chahat, an engineer and co-founder of Layr. I build AI-powered products, care deeply about architecture and craft, and look for meaningful problems where product thinking, design, and engineering can make a real difference.`,
+  appDescription: `I'm Chahat, an engineering student at NIT Jalandhar looking for a software engineering role. I build AI-powered products, care deeply about architecture and craft, and co-founded Layr — the product was strong, and that chapter has ended.`,
   domainName: "chahatkesh.me",
   resumeUrl: process.env.NEXT_PUBLIC_RESUME_URL,
   author: {
@@ -19,7 +19,7 @@ export const config = {
     titleTemplate: "%s | Chahat Kesharwani",
     defaultTitle: "Chahat Kesharwani - Engineer · Builder · Explorer",
     defaultDescription:
-      "Engineer and co-founder of Layr from India. I build AI-powered products, ship production-grade systems, and contribute across product, design, and engineering.",
+      "Engineering student at NIT Jalandhar looking for a software engineering role. I build AI-powered products, and I co-founded Layr.",
     defaultKeywords: [
       "Chahat Kesharwani",
       "chahatkesh",

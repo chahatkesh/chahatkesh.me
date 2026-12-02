@@ -79,7 +79,7 @@ Scans your codebase and updates the following metrics:
 
 ### When to run
 
-Run this script whenever you want to update the metrics displayed on your `/site` page:
+Run this script whenever you want to update the metrics displayed on your `/colophon` page:
 
 - Before deploying a new version
 - After adding/removing major features

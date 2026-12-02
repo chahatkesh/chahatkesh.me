@@ -75,7 +75,7 @@ export const youtubeVideos: YouTubeVideo[] = [
     thumbnailUrl: "https://i.ytimg.com/vi/ubd_wQAHtjw/maxresdefault.jpg",
     duration: "PT1M11S",
     durationFormatted: "1:11",
-    viewCount: 18,
+    viewCount: 21,
     likeCount: 1,
     tags: [],
     channelTitle: "Chahat Kesharwani",

@@ -58,8 +58,8 @@ export const getSitemapSections = cache(async (): Promise<SitemapSection[]> => {
 
   const staticPages: MetadataRoute.Sitemap = [
     {
-      // Trailing slash to exactly match the homepage canonical / JSON-LD URL.
-      url: `${baseUrl}/`,
+      // Next emits the homepage canonical without a trailing slash.
+      url: baseUrl,
       lastModified: projectsLastModified,
       changeFrequency: "weekly",
       priority: 1.0,
@@ -143,19 +143,13 @@ export const getSitemapSections = cache(async (): Promise<SitemapSection[]> => {
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/about/designing`,
-      lastModified: siteCreationDate,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
       url: `${baseUrl}/about/journey/btech`,
       lastModified: siteCreationDate,
       changeFrequency: "yearly",
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/site`,
+      url: `${baseUrl}/colophon`,
       lastModified: siteCreationDate,
       changeFrequency: "monthly",
       priority: 0.5,

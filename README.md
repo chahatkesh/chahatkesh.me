@@ -4,7 +4,7 @@ A modern, full-stack personal portfolio website built with Next.js 16, featuring
 
 ## Overview
 
-This portfolio website serves as a professional showcase for projects, skills, and experience. It combines cutting-edge web technologies with performance optimization, featuring MDX essays, dynamic content management, Spotify integration, GitHub and LeetCode activity tracking, gym training logs, and an admin panel for gallery, places, gym, diagrams, gists, files, and experience management. The page follows the viewer’s system appearance until they switch it with the lamp at the top right of the screen.
+This portfolio website serves as a professional showcase for projects, skills, and experience. It combines cutting-edge web technologies with performance optimization, featuring MDX essays, dynamic content management, Spotify integration, GitHub and LeetCode activity tracking, gym training logs, and an admin panel for gallery, places, gym, diagrams, gists, files, and experience management. Until a theme is chosen, the page is light from 06:00 to 17:59 local time and dark overnight. The lamp at the top right of the screen stores a choice that overrides the clock.
 
 **Live Site:** [chahatkesh.me](https://chahatkesh.me)
 
@@ -15,10 +15,11 @@ This portfolio website serves as a professional showcase for projects, skills, a
 - **Framework:** Next.js 16 (App Router)
 - **UI Library:** React 19
 - **Language:** TypeScript 5.9
+- **Runtime:** Node.js 22 or newer
 - **Styling:** Tailwind CSS 3.4, with semantic color tokens in CSS custom properties
 - **Database:** MongoDB (with Mongoose 9)
-- **Authentication:** JWT (Jose 6)
-- **Image Management:** Cloudinary, Next-Cloudinary 6
+- **Authentication:** JWT (Jose 6) with bcrypt password hashing
+- **Image Management:** Cloudinary, Next-Cloudinary 7
 - **Animation:** Framer Motion 12
 
 ### Key Dependencies
@@ -33,13 +34,14 @@ This portfolio website serves as a professional showcase for projects, skills, a
 
 ### Public Features
 
-- **Appearance:** Pull the pendant lamp fixed to the top-right corner of any page, click it, or focus it and press Space or Enter to switch between light and dark. The choice is remembered across visits and tabs. Without a saved choice, the page follows the device’s appearance.
+- **Appearance:** Pull the pendant lamp fixed to the top-right corner of any page, click it, or focus it and press Space or Enter to switch between light and dark. The choice is remembered across visits and tabs. Without a saved choice, the page is light from 06:00 to 17:59 local time and dark overnight, and it flips on its own at the next boundary.
+- **Home:** The intro opens previews for the portrait, companies, a hackathon photo, a post, and the résumé. On the home page the nav stays hidden until that intro scrolls past, then it returns as a frosted bar.
 - **Responsive Design:** Mobile-first, fully responsive interface
 - **Project Showcase:** Detailed project pages with metadata, tech stack, Mermaid diagrams, and contributions
 - **Professional Experience:** Timeline-based experience display with per-role detail pages and dynamic galleries
 - **Skills Visualization:** Clickable tech stack marquee on home, full `/stack` index, and per-technology detail pages mapped to projects and experience
-- **Writing:** MDX essays with generated covers and `.md` twins for language models (`/about/writing`, `llms.txt`). Covers are ink on tinted paper in light mode and the same drawings on dark plates in dark mode.
-- **Gym:** Public training log with rings, heatmap, muscle-group balance, and progress photos
+- **Writing:** MDX essays with generated covers and `.md` twins for language models (`/about/writing`, `llms.txt`). Covers are ink on tinted paper in light mode and the same drawings on dark plates in dark mode. The newest essays also sit on the home page.
+- **Gym:** Public training log with rings, heatmap, muscle-group balance, progress photos, and a generated lock-screen wallpaper of the current streak (`/api/wallpaper`)
 - **Timeline:** Full-page map of dated work, writing, videos, and life
 - **Coding Activity:** Unified GitHub and LeetCode contribution calendars. Empty cells use the same color as the gym heatmap, muscle strips, and the links-page activity bar.
 - **Spotify Integration:** Live now-playing widget displaying current music
@@ -50,8 +52,10 @@ This portfolio website serves as a professional showcase for projects, skills, a
 - **Videos:** YouTube video catalog with individual video pages
 - **Changelog:** Monthly release notes documenting site updates
 - **Journey:** Personal and professional journey documentation, including BTech course details
-- **About This Site:** Architecture overview, codebase metrics, and tech stack documentation
-- **Links Hub:** Centralized social links page with profile stats
+- **Colophon:** Architecture overview, codebase metrics, and tech stack documentation
+- **Sitemap:** Readable `/sitemap` page that lists every public URL in the same order as `sitemap.xml`, from one shared list
+- **Links Hub:** Link-in-bio page for the résumé, writing, projects, and socials, with a coding-activity bar and a featured gallery
+- **Short links:** Permanent redirects for `/github`, `/linkedin`, `/twitter`, `/x`, `/instagram`, `/youtube`, `/discord`, `/cal`, and `/support`
 - **Resume:** In-app `/resume` page that forwards to the latest CV
 - **Shared Files:** Public file sharing via short URLs (`/s/[id]`)
 - **Contact:** Email and social links with Spotify widget
@@ -64,12 +68,12 @@ This portfolio website serves as a professional showcase for projects, skills, a
 - **Protected Admin Panel:** JWT-based authentication system
 - **Gallery Management:** Upload, organize, and manage gallery images via Cloudinary
 - **Places Management:** Add and manage visited locations for the interactive public map
-- **Gym Management:** Log workouts, exercises, and progress photos
+- **Gym Management:** Log workouts, exercises, and progress photos, and set up the streak wallpaper for an iPhone Shortcut
 - **Diagram Management:** Create and edit Mermaid diagram pages with public share links
 - **Gist Management:** Create and edit markdown note pages with clean public views
 - **Experience Gallery Management:** Manage images for individual experience entries
 - **File Sharing:** Upload files and generate shareable public URLs
-- **Session Management:** Secure token-based authentication
+- **Session Management:** Secure token-based authentication. An expired session sends you back to the admin page you were on.
 - **Admin Creation Script:** CLI tool for creating admin accounts
 
 ### Analytics & Monitoring
@@ -84,9 +88,9 @@ This portfolio website serves as a professional showcase for projects, skills, a
 ```
 src/
 ├── app/                    # Next.js app router pages
-│   ├── (main)/            # Public pages (home, about, writing, gym, projects, gallery, videos, stack, site)
-│   ├── admin/             # Protected admin panel (gallery, places, gym, diagrams, gists, files)
-│   ├── api/               # API routes (auth, content CRUD, spotify, visitors, coding-activity)
+│   ├── (main)/            # Public pages (home, about, writing, gym, projects, gallery, videos, stack, colophon, sitemap)
+│   ├── admin/             # Protected admin panel (gallery, places, gym, diagrams, gists, files, experience)
+│   ├── api/               # API routes (auth, content CRUD, spotify, visitors, coding-activity, wallpaper)
 │   ├── places/            # Interactive places map
 │   ├── links/             # Social links hub page
 │   ├── timeline/          # Full-page timeline of dated work
@@ -95,6 +99,7 @@ src/
 │   ├── gists/             # Public markdown gist pages
 │   ├── changelog/         # Monthly changelog pages
 │   ├── llms.txt/          # Markdown index for language models
+│   ├── llms/writing/      # Essay Markdown served at /about/writing/[slug].md
 │   └── llms-full.txt/     # Concatenated essay Markdown for language models
 ├── assets/                # Static image assets
 ├── content/               # MDX essays (writing)
@@ -111,10 +116,11 @@ src/
 ├── data/                  # Static data (projects, experience, changelog, youtube, site metadata)
 ├── hooks/                 # Custom React hooks
 ├── lib/                   # Utilities (auth, MongoDB, SEO, writing, Spotify, GitHub, LeetCode, etc.)
-├── models/                # MongoDB models (admin, gallery, place, diagram, gist, gym, visitor, shared-file)
+├── models/                # MongoDB models (admin, gallery, place, experience-gallery, diagram, gist, workout, exercise, gym-progress-photo, visitor, shared-file)
 ├── providers/             # React context providers
-├── styles/                # Global styles and light/dark theme tokens (globals.css)
+├── styles/                # Global styles, markdown, and light/dark theme tokens
 ├── types/                 # TypeScript type definitions
+├── config.ts              # Site metadata, SEO, social links, and location
 └── env.ts                 # Runtime environment variable validation
 
 scripts/                   # Maintenance scripts (see scripts/README.md)
@@ -138,6 +144,8 @@ pnpm update-tech-versions   # Sync displayed tech versions from package.json
 pnpm update-youtube         # Fetch YouTube videos (requires YOUTUBE_* env vars)
 pnpm update-all             # Run update-metrics, update-tech-versions, and update-youtube
 ```
+
+Husky runs on commit and push. Pre-commit formats staged files, refreshes codebase metrics and displayed tech versions, and type-checks when TypeScript files are staged. Pre-push repeats those data refreshes, updates YouTube videos, and runs lint, type-check, and format checks.
 
 See [scripts/README.md](scripts/README.md) for detailed script documentation.
 
@@ -188,7 +196,7 @@ Environment variables are validated at runtime via `src/env.ts`. Copy `.env.exam
 - Open Graph protocol support
 - Twitter Card metadata
 - JSON-LD structured data
-- XML sitemap
+- XML sitemap and a readable `/sitemap` index from the same list
 - Robots.txt configuration
 - Canonical URLs
 - Breadcrumb navigation
@@ -198,11 +206,11 @@ Environment variables are validated at runtime via `src/env.ts`. Copy `.env.exam
 
 ## Security
 
-- JWT-based authentication
+- JWT-based authentication with bcrypt password hashing
 - HTTP-only cookies for session management
 - Environment variable protection and runtime validation
 - Input validation with Zod
-- CORS configuration
+- Response headers for nosniff, a strict referrer policy, same-origin frames, HSTS, and a locked-down permissions policy. The Next.js powered-by header is off.
 
 ## Browser Support
 

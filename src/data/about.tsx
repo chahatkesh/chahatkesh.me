@@ -1,42 +1,23 @@
 import { type ReactNode } from "react";
+import { type StaticImageData } from "next/image";
 import {
   FaLaptop,
   FaHeadphones,
   FaMobileAlt,
   FaPenFancy,
 } from "react-icons/fa";
-
-// ── Current Projects / Work ───────────────────────────────────────
-export interface CurrentProject {
-  title: string;
-  description: string;
-  url: string;
-  showInAbout: boolean;
-}
-
-export const currentProjects: CurrentProject[] = [
-  {
-    title: "Layr",
-    description:
-      "Co-founding Layr, the AI product decision layer for founders, product managers, and engineering leaders. It connects Slack, Jira, Linear, customer calls, support tickets, and product docs, then turns scattered signals into evidence-backed priorities, specs, and task drafts.",
-    url: "https://uselayr.com/",
-    showInAbout: true,
-  },
-  {
-    title: "Ninja at Zenbase",
-    description:
-      "Building the frontend for Ninja, an AI platform for real estate agents. The system handles autonomous lead outreach, real-time conversation management, voice calls, WhatsApp follow-ups, and appointment scheduling. Production-grade architecture, fast iteration, and a lot of fun engineering problems.",
-    url: "https://silentninja.tech/",
-    showInAbout: false,
-  },
-];
+import writingPhoto from "~/assets/images/hobby/writing.jpg";
+import gymPhoto from "~/assets/images/hobby/gym.jpg";
+import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
 
 // ── Hobbies ───────────────────────────────────────────────────────
 export interface Hobby {
-  illustration: "notebook" | "barbell" | "curve" | "plane";
+  illustration: "notebook" | "barbell" | "plane";
   title: string;
   label: string;
   href: string;
+  /** 1800×1200 (3:2). The about card crops with object-cover. */
+  image: StaticImageData;
 }
 
 export const hobbies: Hobby[] = [
@@ -45,24 +26,21 @@ export const hobbies: Hobby[] = [
     title: "Writing",
     label: "Essays & notes",
     href: "/about/writing",
+    image: writingPhoto,
   },
   {
     illustration: "barbell",
     title: "Gym",
     label: "Training logs",
     href: "/about/gym",
-  },
-  {
-    illustration: "curve",
-    title: "Designing",
-    label: "Visual craft",
-    href: "/about/designing",
+    image: gymPhoto,
   },
   {
     illustration: "plane",
     title: "Travelling",
     label: "Places I've been",
     href: "/places",
+    image: travellingPhoto,
   },
 ];
 

@@ -15,8 +15,7 @@ interface LinkPreviewImageProps {
 
 /**
  * Renders an Open Graph preview image for a link, scaling on hover when placed
- * inside a `group`. Shared between the About "current work" cards and the
- * experience detail "related links" cards.
+ * inside a `group`. Used by link cards that show a remote page preview.
  */
 export const LinkPreviewImage = ({
   previewImage,

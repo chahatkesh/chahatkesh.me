@@ -1,0 +1,53 @@
+/*
+ * Native <details> hides its body with content-visibility, so a normal
+ * height transition never runs. ::details-content is the box that can
+ * interpolate to block-size: auto. Browsers without it keep the instant toggle.
+ */
+.disclosure {
+  interpolate-size: allow-keywords;
+  overflow-anchor: none;
+}
+
+.disclosure::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  /* Close eases the text and the space together, and only hides the
+     box once the height is already zero. */
+  transition-property: block-size, opacity, content-visibility;
+  transition-duration: 0.34s, 0.34s, 0.34s;
+  transition-timing-function:
+    cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), step-end;
+  transition-behavior: allow-discrete;
+}
+
+.disclosure[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+  transition-property: block-size, opacity, content-visibility;
+  transition-duration: 0.45s, 0.28s, 0.45s;
+  transition-timing-function:
+    cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), step-start;
+  transition-behavior: allow-discrete;
+}
+
+.body {
+  transform: translateY(0.3rem);
+  transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.disclosure[open] .body {
+  transform: none;
+  transition-duration: 0.45s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure::details-content,
+  .disclosure[open]::details-content,
+  .body,
+  .disclosure[open] .body {
+    transform: none;
+    transition: none;
+  }
+}

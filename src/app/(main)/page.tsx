@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import {
   AboutSection,
   ContactUs,
+  OutsideTheScreen,
   ProfessionalExperience,
   Skills,
 } from "~/components/sections";
@@ -49,6 +50,10 @@ const CodingActivity = dynamic(
 export const metadata: Metadata = getSEOTags({
   description: config.seo.defaultDescription,
   openGraph: {
+    type: "profile",
+    firstName: "Chahat",
+    lastName: "Kesharwani",
+    username: "chahatkesh",
     title: `${config.appName} - ${config.appDesignation}`,
     description: config.seo.defaultDescription,
   },
@@ -72,6 +77,7 @@ const HomePage = () => {
         />
         <Skills />
         <LatestWriting />
+        <OutsideTheScreen variant="quiet" />
         <ContactUs />
       </div>
     </>

@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { generateOGImageResponse, OG_IMAGE_SIZE } from "~/lib/og-template";
-import { OG_MAX_TAGS } from "~/constants";
-import { clipAtWord, STACK_TEXT_LIMITS } from "~/lib/page-header-subtitle";
 import {
+  formatStackUsageCounts,
   getAllStacks,
   getStackBySlug,
   getStackCategoryLabel,
   getStackUsage,
+  getStackYearSpan,
 } from "~/lib/stack-utils";
 
 export const size = OG_IMAGE_SIZE;
@@ -26,19 +26,14 @@ export default async function Image({ params }: Props) {
     notFound();
   }
 
-  const usage = getStackUsage(stack.name);
-  const tags = [
-    getStackCategoryLabel(stack.category),
-    ...(usage.projectCount > 0 ? [`${usage.projectCount} projects`] : []),
-    ...(usage.experienceCount > 0 ? [`${usage.experienceCount} roles`] : []),
-  ].slice(0, OG_MAX_TAGS);
+  const usage = formatStackUsageCounts(getStackUsage(stack.name));
+  const years = getStackYearSpan(stack.name);
 
   return generateOGImageResponse({
+    eyebrow: getStackCategoryLabel(stack.category),
     title: stack.name,
-    subtitle: stack.subtitle,
-    description: clipAtWord(stack.description, STACK_TEXT_LIMITS.ogDescription),
-    badge: "Stack",
-    tags,
+    line: stack.subtitle,
+    facts: [usage, years ?? ""].filter(Boolean),
   });
 }
 
