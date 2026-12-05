@@ -1492,7 +1492,7 @@ export const btechCourses: Semester[] = [
       {
         code: "ICTR0400",
         name: "Industrial Practical Training",
-        professor: "",
+        professor: "Dr. Om Prakash Verma",
         credits: 3,
         type: "Project",
       },

@@ -6,7 +6,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "About",
-    line: "AI-powered products, production systems, and craft.",
+    line: "Figuring things out, making things, and seeing where an idea can go.",
     facts: ["NIT Jalandhar", "Product", "Engineering"],
   });
 }

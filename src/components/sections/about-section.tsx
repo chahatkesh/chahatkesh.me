@@ -1,13 +1,11 @@
 import config from "~/config";
-import { getAge } from "~/lib/date-utils";
 import Image from "next/image";
 import { Dancing_Script } from "next/font/google";
 import { Trophy } from "lucide-react";
-import { FaGoogleDrive } from "react-icons/fa6";
 import { LinkPreviewImage } from "~/components/features/link-preview-image";
+import { NitjBadge } from "~/components/shared/nitj-badge";
 import { badgeClass, PreviewBadge } from "~/components/shared/preview-badge";
 import tweet from "~/assets/images/preview/tweet.png";
-import resume from "~/assets/images/preview/resume.png";
 import hackathon from "~/assets/images/preview/hackathon.jpg";
 import annamPhoto from "~/assets/images/preview/annam.jpg";
 import { ImagePreview } from "./image-preview";
@@ -53,13 +51,15 @@ const AboutSection = () => {
       </h1>
       <div className="mt-3 space-y-4 text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
         <p>
-          I’m a {getAge()}-year-old engineering student at{" "}
-          <strong className="font-medium text-foreground">NIT Jalandhar</strong>
-          , looking for a{" "}
-          <strong className="font-medium text-foreground">
-            Software Engineering role
-          </strong>{" "}
-          where I can build, learn, and contribute to real products.
+          I’m an engineering student at <NitjBadge /> who enjoys figuring out
+          how things work and building things that make sense.
+        </p>
+
+        <p>
+          I’ve spent the last few years moving between software, design, AI and
+          product development. Sometimes that means building a product from
+          scratch, sometimes obsessing over a tiny interface detail, and
+          sometimes trying an idea just to see where it goes.
         </p>
 
         <p>
@@ -77,17 +77,8 @@ const AboutSection = () => {
             logo={layr}
             tint="bg-orange-500/15"
           />
-          , where we built a product to help teams trace product decisions back
-          to the customer feedback behind them. We built a technically strong
-          product, but things didn't work out as planned. The{" "}
-          <strong className="font-medium text-foreground">experience</strong>{" "}
-          taught me a lot about building from scratch.
-        </p>
-
-        <p>
-          Previously, I worked as a Founding Engineer at{" "}
-          <PreviewBadge name="Zenbase" logo={zenbase} tint="bg-muted" />,
-          building tools for real estate agents. At{" "}
+          , worked with early-stage teams at{" "}
+          <PreviewBadge name="Zenbase" logo={zenbase} tint="bg-muted" /> and{" "}
           <PreviewBadge
             name="Annam.ai"
             preview={
@@ -101,12 +92,13 @@ const AboutSection = () => {
             logo={annam}
             tint="bg-emerald-500/15"
           />
-          , I worked on agricultural AI at IIT Ropar, first as a Research Intern
-          and later as an Entrepreneur in Residence.
+          , and built products across different domains. Not everything I’ve
+          worked on has gone according to plan, but I’ve learned something from
+          every attempt.
         </p>
 
         <p>
-          Outside of work, I’m particularly drawn to{" "}
+          Outside of building, you’ll probably find me at a{" "}
           <ImagePreview
             label="Hackathon photo preview"
             preview={
@@ -120,10 +112,23 @@ const AboutSection = () => {
             className={`${badgeClass} bg-violet-500/15`}
           >
             <Trophy aria-hidden="true" className="size-4 text-warning" />
-            hackathons(8)
+            hackathon
           </ImagePreview>
-          , where I enjoy turning ideas into working prototypes. I share what
-          I’m building and learning on{" "}
+          , writing about something I’ve been thinking about, exploring a new
+          place, or figuring out what to build next.
+        </p>
+
+        <p>
+          I’m currently looking for a{" "}
+          <strong className="font-medium text-foreground">
+            Software Engineering role
+          </strong>{" "}
+          where I can work with good people, solve interesting problems and keep
+          getting better at what I do.
+        </p>
+
+        <p>
+          You can follow along on{" "}
           <PreviewBadge
             name={config.author.twitter}
             preview={
@@ -137,33 +142,8 @@ const AboutSection = () => {
             href={config.social.twitter}
             tint="bg-muted"
             social
-          />
-          .
-          {config.resumeUrl && (
-            <>
-              {" "}
-              You can find more about my experience in my{" "}
-              <ImagePreview
-                label="Résumé preview"
-                preview={
-                  <Image
-                    src={resume}
-                    alt="Chahat Kesharwani’s résumé"
-                    sizes="320px"
-                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
-                  />
-                }
-                href={config.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${badgeClass} bg-yellow-400/25`}
-              >
-                <FaGoogleDrive aria-hidden="true" className="size-4" />
-                résumé
-              </ImagePreview>
-              .
-            </>
-          )}
+          />{" "}
+          or explore some of my work below.
         </p>
       </div>
     </section>

@@ -1,14 +1,15 @@
 import Image from "next/image";
 import { typo } from "~/components/ui";
 import { cn } from "~/lib/utils";
-import { getAge } from "~/lib/date-utils";
 import { getSEOTags, renderBreadcrumbSchema } from "~/lib/seo";
 import {
   OutsideTheScreen,
   ProfessionalExperience,
 } from "~/components/sections";
 import { ImagePreview } from "~/components/sections/image-preview";
+import { NitjBadge } from "~/components/shared/nitj-badge";
 import { badgeClass, PreviewBadge } from "~/components/shared/preview-badge";
+import { ReadMore } from "~/components/shared/read-more";
 import { LinkPreviewImage } from "~/components/features/link-preview-image";
 import workspaceImage from "~/assets/images/workspace-desk.jpg";
 import illustration from "~/assets/images/illustration.png";
@@ -18,9 +19,20 @@ import annam from "~/assets/images/experience/AnnamAI.png";
 import annamPhoto from "~/assets/images/preview/annam.jpg";
 import hackathon from "~/assets/images/preview/hackathon.jpg";
 import resume from "~/assets/images/preview/resume.png";
+import writingPhoto from "~/assets/images/hobby/writing.jpg";
+import gymPhoto from "~/assets/images/hobby/gym.jpg";
+import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
 import { PageHeader } from "~/components/shared";
 import Link from "next/link";
-import { ChevronRight, Route, Trophy } from "lucide-react";
+import {
+  ChevronRight,
+  Dumbbell,
+  Headphones,
+  NotebookPen,
+  Plane,
+  Route,
+  Trophy,
+} from "lucide-react";
 import { FaGoogleDrive } from "react-icons/fa6";
 import { type Metadata } from "next";
 import config from "~/config";
@@ -29,11 +41,11 @@ import { deskSetup, portfolioVersions } from "~/data/about";
 export const metadata: Metadata = getSEOTags({
   title: "About",
   description:
-    "I build AI-powered products, ship production systems, and care about craft across product, design, and engineering.",
+    "I like figuring things out, making things, and seeing where an idea can go.",
   openGraph: {
     title: `About ${config.appName} — ${config.appDesignation}`,
     description:
-      "I build AI-powered products, ship production systems, and care about craft across product, design, and engineering.",
+      "I like figuring things out, making things, and seeing where an idea can go.",
   },
   canonicalUrlRelative: "/about",
 });
@@ -51,8 +63,8 @@ const AboutPage = () => {
           { name: "Home", url: "/" },
           { name: "About Me", url: "/about" },
         ]}
-        title={`Chahat, ${getAge()}`}
-        subtitle="I build products, ship often, and care about the craft."
+        title="A little about me"
+        subtitle="I like figuring things out, making things, and seeing where an idea can go."
       />
 
       <section className="space-y-4">
@@ -60,103 +72,198 @@ const AboutPage = () => {
         <div className="space-y-14">
           <section
             aria-label="About Me"
-            className="space-y-4 text-justify text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8"
+            className="text-justify text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8"
           >
-            <p>
-              I&apos;ve been building things since before I had a good reason
-              to. It started with websites and small tools, then a few startups,
-              some that didn&apos;t work and a few that did. I&apos;m an
-              engineering student at{" "}
-              <strong className="font-medium text-foreground">
-                NIT Jalandhar
-              </strong>
-              , still learning the same way I started: by making things, then
-              figuring out what breaks.
-            </p>
+            <div className="space-y-4">
+              <p>
+                I&apos;ve been building things for a while now. It started with
+                websites and small tools, mostly out of curiosity. Eventually,
+                that curiosity took me into startups, product development,
+                software engineering and a few ideas of my own. I&apos;m
+                currently studying engineering at <NitjBadge />, still learning
+                much the same way I started: by trying things, making mistakes,
+                and figuring out what works.
+              </p>
 
-            <p>
-              Over time, the projects got more serious. At{" "}
-              <PreviewBadge
-                name="Annam.ai"
-                preview={
-                  <Image
-                    src={annamPhoto}
-                    alt="Photo from Annam.ai"
-                    sizes="320px"
-                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+              <p>
+                Over time, the things I built became more ambitious. At{" "}
+                <PreviewBadge
+                  name="Annam.ai"
+                  preview={
+                    <Image
+                      src={annamPhoto}
+                      alt="Photo from Annam.ai"
+                      sizes="320px"
+                      className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+                    />
+                  }
+                  logo={annam}
+                  tint="bg-emerald-500/15"
+                />
+                , I worked on agricultural AI at IIT Ropar, first as a Research
+                Intern and later as an Entrepreneur in Residence. It was an
+                interesting experience taking ideas beyond prototypes and
+                thinking about how they could work in the real world.
+              </p>
+
+              <p>
+                I&apos;ve also spent quite a bit of time building under
+                pressure.{" "}
+                <ImagePreview
+                  label="Hackathon photo preview"
+                  preview={
+                    <Image
+                      src={hackathon}
+                      alt="Photo from a hackathon"
+                      sizes="320px"
+                      className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+                    />
+                  }
+                  className={`${badgeClass} bg-violet-500/15`}
+                >
+                  <Trophy aria-hidden="true" className="size-4 text-warning" />
+                  Hackathons
+                </ImagePreview>{" "}
+                became a favourite way to experiment with ideas, work with
+                different people, and turn something that barely existed on
+                Friday into a working prototype by Sunday.
+              </p>
+
+              <p>
+                Later, I joined{" "}
+                <PreviewBadge name="Zenbase" logo={zenbase} tint="bg-muted" />,
+                a Singapore-based startup, as a Founding Engineer. I worked on
+                tools for real-estate agents and got a closer look at what
+                building software for actual businesses involves.
+              </p>
+            </div>
+
+            <ReadMore>
+              <p>
+                I also co-founded{" "}
+                <PreviewBadge
+                  name="Layr"
+                  preview={
+                    <LinkPreviewImage
+                      previewImage="https://uselayr.com/og?title=Know+what+to+build+next.&subtitle=The+AI+product+decision+layer.&variant=default"
+                      alt="Layr: Know what to build next"
+                      sizes="320px"
+                    />
+                  }
+                  href="https://uselayr.com/"
+                  logo={layr}
+                  tint="bg-orange-500/15"
+                />
+                , where we explored how teams could connect customer feedback to
+                the product decisions they make. We built a technically strong
+                product, but things didn&apos;t work out as we&apos;d hoped. I
+                still consider it one of the more valuable experiences I&apos;ve
+                had. Building something from scratch teaches you things that are
+                difficult to learn any other way.
+              </p>
+
+              <p>
+                One thing I&apos;ve come to appreciate through all of this is
+                how closely design and engineering are connected. I enjoy
+                thinking about the architecture behind a product just as much as
+                the small details someone might notice while using it. A good
+                product, to me, is one where all those decisions come together
+                and the experience feels simple.
+              </p>
+
+              <p>
+                Outside of work, I enjoy{" "}
+                <ImagePreview
+                  label="Writing preview"
+                  preview={
+                    <Image
+                      src={writingPhoto}
+                      alt="Writing"
+                      sizes="320px"
+                      className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-cover"
+                    />
+                  }
+                  href="/about/writing"
+                  className={`${badgeClass} bg-amber-500/15`}
+                >
+                  <NotebookPen
+                    aria-hidden="true"
+                    className="size-4 text-amber-300 light:text-amber-700"
                   />
-                }
-                logo={annam}
-                tint="bg-emerald-500/15"
-              />
-              , I worked on agricultural AI at IIT Ropar, first as a research
-              intern and later as an entrepreneur in residence, taking
-              prototypes closer to systems people could actually use.
-            </p>
-
-            <p>
-              I&apos;ve always enjoyed building under constraints, too. A few{" "}
-              <ImagePreview
-                label="Hackathon photo preview"
-                preview={
-                  <Image
-                    src={hackathon}
-                    alt="Photo from a hackathon"
-                    sizes="320px"
-                    className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
+                  writing
+                </ImagePreview>
+                , going to the{" "}
+                <ImagePreview
+                  label="Gym preview"
+                  preview={
+                    <Image
+                      src={gymPhoto}
+                      alt="Training at the gym"
+                      sizes="320px"
+                      className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-cover"
+                    />
+                  }
+                  href="/about/gym"
+                  className={`${badgeClass} bg-rose-500/15`}
+                >
+                  <Dumbbell
+                    aria-hidden="true"
+                    className="size-4 text-rose-300 light:text-rose-700"
                   />
-                }
-                className={`${badgeClass} bg-violet-500/15`}
-              >
-                <Trophy aria-hidden="true" className="size-4 text-warning" />
-                hackathon wins
-              </ImagePreview>{" "}
-              came from that same instinct: take an idea, build a working
-              prototype, and make it happen before the weekend ends.
-            </p>
-
-            <p>
-              Later, I joined{" "}
-              <PreviewBadge name="Zenbase" logo={zenbase} tint="bg-muted" /> in
-              Singapore as a founding engineer, building tools that helped
-              real-estate agents manage their day-to-day work. I also co-founded{" "}
-              <PreviewBadge
-                name="Layr"
-                preview={
-                  <LinkPreviewImage
-                    previewImage="https://uselayr.com/og?title=Know+what+to+build+next.&subtitle=The+AI+product+decision+layer.&variant=default"
-                    alt="Layr: Know what to build next"
-                    sizes="320px"
+                  gym
+                </ImagePreview>
+                ,{" "}
+                <ImagePreview
+                  label="Travelling preview"
+                  preview={
+                    <Image
+                      src={travellingPhoto}
+                      alt="A place from a trip"
+                      sizes="320px"
+                      className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-cover"
+                    />
+                  }
+                  href="/places"
+                  className={`${badgeClass} bg-teal-500/15`}
+                >
+                  <Plane
+                    aria-hidden="true"
+                    className="size-4 text-teal-300 light:text-teal-700"
                   />
-                }
-                href="https://uselayr.com/"
-                logo={layr}
-                tint="bg-orange-500/15"
-              />
-              , a product designed to connect product decisions back to the
-              customer feedback that inspired them. We built something
-              technically strong, but it didn&apos;t work out. That experience
-              taught me as much as the things that did.
-            </p>
+                  travelling
+                </ImagePreview>
+                , listening to{" "}
+                <span className={`${badgeClass} bg-violet-500/15`}>
+                  <Headphones
+                    aria-hidden="true"
+                    className="size-4 text-violet-300 light:text-violet-700"
+                  />
+                  music
+                </span>
+                , and occasionally getting carried away with an idea that has
+                nothing to do with what I was supposed to be doing.
+              </p>
 
-            <p>
-              What stays with me is the shape of the work. I care about how the
-              pieces of a system fit together, and how little effort a person
-              should have to spend once they do. Design and engineering feel
-              like one discipline to me because both involve decisions you have
-              to live with after something ships.
-            </p>
+              <p>
+                I&apos;m still figuring things out, trying new things, and
+                looking for problems worth spending time on. That&apos;s
+                probably not going to change anytime soon.
+              </p>
 
-            <p>
-              The longer version of the journey is in{" "}
-              <Link
-                href="/about/journey"
-                className={`${badgeClass} bg-sky-500/15`}
-              >
-                <Route aria-hidden="true" className="size-4" />
-                My Storyline
-              </Link>
-              . The work itself is documented in my{" "}
+              <p>
+                The longer version of my journey is in{" "}
+                <Link
+                  href="/about/journey"
+                  className={`${badgeClass} bg-sky-500/15`}
+                >
+                  <Route aria-hidden="true" className="size-4" />
+                  My Storyline
+                </Link>
+                .
+              </p>
+            </ReadMore>
+            <p className="mt-6 text-left">
+              For a more structured overview of my experience, here&apos;s my{" "}
               <ImagePreview
                 label="Résumé preview"
                 preview={
@@ -167,7 +274,10 @@ const AboutPage = () => {
                     className="h-auto max-h-[var(--radix-tooltip-content-available-height)] w-full object-contain"
                   />
                 }
-                href={config.resumeUrl ?? "/resume"}
+                href={
+                  config.resumeUrl ??
+                  "https://drive.google.com/file/d/1JvP_x-70uo0o6CSGEzFzd9gjVX9IvKS7/view?usp=sharing"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${badgeClass} bg-yellow-400/25`}
