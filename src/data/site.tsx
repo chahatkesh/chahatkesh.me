@@ -729,7 +729,7 @@ export const pages: PageEntry[] = [
 export const codebaseMetrics: CodebaseMetric[] = [
   {
     label: "Total Lines of Code",
-    value: "42,262+",
+    value: "42,356+",
     description: "TypeScript + TSX + CSS",
   },
   {

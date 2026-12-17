@@ -15,6 +15,7 @@ import spa from "~/assets/images/writings/frontend/spa.webp";
 import ssg from "~/assets/images/writings/frontend/ssg.webp";
 import ssr from "~/assets/images/writings/frontend/ssr.webp";
 import thinVsThick from "~/assets/images/writings/frontend/thin-vs-thick.webp";
+import thatChocolateThing from "~/assets/images/writings/that-chocolate-thing.jpg";
 
 const figures = {
   bff,
@@ -30,6 +31,7 @@ const figures = {
   ssg,
   ssr,
   "thin-vs-thick": thinVsThick,
+  "that-chocolate-thing": thatChocolateThing,
 } as const satisfies Record<string, StaticImageData>;
 
 type WritingFigureName = keyof typeof figures;
@@ -42,6 +44,9 @@ function isFigure(src: string): src is WritingFigureName {
 const FIGURE_SIZES =
   "(min-width: 57rem) 55rem, (min-width: 40rem) 100vw, 40rem";
 
+/** A photo fills the column. It does not force the diagram's sideways scroll. */
+const PHOTO_SIZES = "(min-width: 57rem) 55rem, calc(100vw - 2rem)";
+
 function blockImageAction(event: MouseEvent | DragEvent) {
   event.preventDefault();
 }
@@ -50,17 +55,25 @@ export function WritingFigure({
   src,
   alt,
   caption,
+  photo = false,
 }: {
   src: string;
   alt: string;
   caption?: string;
+  photo?: boolean;
 }) {
   if (!isFigure(src)) {
     throw new Error(`Unknown writing figure "${src}".`);
   }
 
   return (
-    <figure className="writing-figure font-sans">
+    <figure
+      className={
+        photo
+          ? "writing-figure writing-photo font-sans"
+          : "writing-figure font-sans"
+      }
+    >
       <div
         className="writing-figure-frame"
         onContextMenu={blockImageAction}
@@ -69,7 +82,7 @@ export function WritingFigure({
         <Image
           src={figures[src]}
           alt={alt}
-          sizes={FIGURE_SIZES}
+          sizes={photo ? PHOTO_SIZES : FIGURE_SIZES}
           quality={90}
           draggable={false}
         />

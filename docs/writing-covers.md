@@ -63,10 +63,11 @@ Current motifs, in match order:
 | `architecture` | architect, monolith, frontend, magazine | copper | From Magazines to Micro Frontends |
 | `structure` | shape, codebase, folder, structure | slate | The Shape of a Codebase |
 | `backend` | backend, server, request | teal | The Backend First Principle |
+| `cake` | chocolate, dessert, ganache | cocoa | That Chocolate Thing |
 | `growth` | grow, learn, start, and the fallback | sage | nothing yet |
 | `writing` | writ, essay, note | teal | nothing yet |
 
-`writing` shares teal with `backend`. `growth` has sage to itself. Sharing a hue with one neighbor is fine. Avoid a third cover in the same hue, since the index shows them in a row.
+`writing` shares teal with `backend`. `growth` has sage to itself. `cocoa` belongs to the cake. Sharing a hue with one neighbor is fine. Avoid a third cover in the same hue, since the index shows them in a row.
 
 ## Adding a cover to a new piece
 

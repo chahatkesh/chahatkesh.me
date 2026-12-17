@@ -21,6 +21,7 @@ export const WRITING_COVER_PALETTES = {
   sage: { bg: "#0f1511", ink: "#e2ece4", accent: "#86b691" },
   teal: { bg: "#0d1516", ink: "#e2eeee", accent: "#19b8c0" },
   copper: { bg: "#18110c", ink: "#f0e2d2", accent: "#de9356" },
+  cocoa: { bg: "#1a1214", ink: "#f6ebe6", accent: "#e36a5a" },
   slate: { bg: "#0f141a", ink: "#e0e8f0", accent: "#8eaccb" },
 } as const satisfies Record<string, WritingCoverPalette>;
 
@@ -32,6 +33,7 @@ export const WRITING_COVER_PALETTES_LIGHT = {
   sage: { bg: "#eff4f0", ink: "#22342a", accent: "#3f8155" },
   teal: { bg: "#edf5f5", ink: "#1a3233", accent: "#0b7f87" },
   copper: { bg: "#f7f0e8", ink: "#3a281b", accent: "#b8692a" },
+  cocoa: { bg: "#f8eeea", ink: "#3c2422", accent: "#c44536" },
   slate: { bg: "#eff3f7", ink: "#233040", accent: "#3f6f96" },
 } as const satisfies Record<
   keyof typeof WRITING_COVER_PALETTES,
@@ -47,6 +49,7 @@ export const WRITING_COVER_MOTIFS = [
   "structure",
   "architecture",
   "backend",
+  "cake",
 ] as const;
 
 export type WritingCoverMotif = (typeof WRITING_COVER_MOTIFS)[number];
@@ -63,6 +66,7 @@ const MOTIF_PALETTE: Record<
   structure: "slate",
   architecture: "copper",
   backend: "teal",
+  cake: "cocoa",
 };
 
 export type WritingCoverSpec = {
@@ -90,6 +94,7 @@ export function inferWritingCoverMotif(title: string): WritingCoverMotif {
     return "architecture";
   if (/(shape|codebase|folder|structure)/.test(text)) return "structure";
   if (/(backend|server|request)/.test(text)) return "backend";
+  if (/(chocolate|dessert|ganache)/.test(text)) return "cake";
   if (/(grow|learn|start)/.test(text)) return "growth";
   if (/(writ|essay|note)/.test(text)) return "writing";
 
@@ -362,6 +367,18 @@ function motifMarkup(
         pen.circle(serverX + serverW - 44, cy - 100, 7, "mid"),
         pen.circle(serverX + serverW - 44, cy + 100, 7, "mid"),
         pen.accentRect(serverX + 34, cy - 16, 96, 32, 8),
+      ].join("");
+    }
+    case "cake": {
+      // Two eyes, the pupils the one bright mark.
+      const oy = cy - 16;
+      const gap = 168;
+      const radius = 96;
+      return [
+        pen.circle(cx - gap, oy, radius, "strong"),
+        pen.circle(cx + gap, oy, radius, "strong"),
+        pen.accentDot(cx - gap + 16, oy + 10, 26),
+        pen.accentDot(cx + gap - 16, oy + 10, 26),
       ].join("");
     }
   }
