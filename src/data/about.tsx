@@ -6,24 +6,23 @@ import {
   FaMobileAlt,
   FaPenFancy,
 } from "react-icons/fa";
-import writingPhoto from "~/assets/images/hobby/writing.jpg";
 import gymPhoto from "~/assets/images/hobby/gym.jpg";
 import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
 
 // ── Hobbies ───────────────────────────────────────────────────────
-export interface Hobby {
-  illustration: "notebook" | "barbell" | "plane";
+export type Hobby = {
   caption: string;
   label: string;
   href: string;
-  image: StaticImageData;
-}
+} & (
+  | { illustration: "barbell" | "plane"; image: StaticImageData }
+  | { illustration: "notebook" | "film"; image?: never }
+);
 
 export const hobbies: Hobby[] = [
   {
     illustration: "plane",
-    caption:
-      "Three friends, a bike trip to Jibhi, and a trek to Raghupur Fort.",
+    caption: "Paragliding over Bir Billing on a December trip to Himachal.",
     label: "Explore places",
     href: "/places",
     image: travellingPhoto,
@@ -41,7 +40,12 @@ export const hobbies: Hobby[] = [
       "Sometimes I write to explain things. Sometimes I write to myself.",
     label: "Read my writing",
     href: "/about/writing",
-    image: writingPhoto,
+  },
+  {
+    illustration: "film",
+    caption: "Movies and series, logged month by month.",
+    label: "See what I watched",
+    href: "/about/watch",
   },
 ];
 

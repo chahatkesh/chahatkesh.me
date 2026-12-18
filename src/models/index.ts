@@ -37,3 +37,6 @@ export type { IExercise } from "./exercise";
 
 export { default as GymProgressPhoto } from "./gym-progress-photo";
 export type { IGymProgressPhoto } from "./gym-progress-photo";
+
+export { default as WatchItem } from "./watch-item";
+export type { IWatchItem, WatchMediaType } from "./watch-item";

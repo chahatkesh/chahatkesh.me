@@ -31,6 +31,9 @@ const serverSchema = z.object({
   /** GitHub personal access token (optional – increases rate limit) */
   GITHUB_TOKEN: z.string().optional(),
 
+  /** TMDB API key for admin movie/TV search */
+  TMDB_API_KEY: z.string().optional(),
+
   /** Cloudinary credentials */
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
@@ -71,6 +74,7 @@ const processEnv = {
   SPOTIFY_CLIENT_SECRET: process.env.SPOTIFY_CLIENT_SECRET,
   SPOTIFY_REFRESH_TOKEN: process.env.SPOTIFY_REFRESH_TOKEN,
   GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+  TMDB_API_KEY: process.env.TMDB_API_KEY,
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,

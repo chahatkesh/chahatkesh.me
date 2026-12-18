@@ -5,6 +5,7 @@
 .paper {
   position: relative;
   display: grid;
+  height: 100%;
   gap: 0.75rem;
   padding: 1.5rem;
   border: 1px solid hsl(var(--border));
@@ -24,7 +25,12 @@
 }
 
 .plane .paper {
+  grid-template-rows: 1fr auto auto;
   padding: 0.65rem 0.65rem 1rem;
+}
+
+.plane .photo {
+  height: 100%;
 }
 
 /* A short strip of translucent paper tape across the print. */
@@ -60,8 +66,7 @@
 }
 
 .barbell {
-  rotate: 1.5deg;
-  margin-inline: 2%;
+  rotate: 1.25deg;
 }
 
 .barbell .paper {
@@ -85,15 +90,148 @@
   mask-image: linear-gradient(to right, black, transparent);
 }
 
-.notebook {
+.film {
+  --stub: 2.75rem;
+  rotate: -0.8deg;
+}
+
+.film .paper {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 1.25rem calc(var(--stub) + 1rem) 1.25rem 1.25rem;
+  background-image: linear-gradient(
+    115deg,
+    hsl(var(--info) / 0.08),
+    transparent
+  );
+  border-radius: 0.65rem;
+}
+
+.film .mark {
+  display: flex;
+}
+
+.film p,
+.film .paper > span {
   grid-column: 1 / -1;
 }
 
+.stub {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--stub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border-left: 1px dashed hsl(var(--muted-foreground) / 0.5);
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  font:
+    500 0.625rem ui-monospace,
+    monospace;
+  letter-spacing: 0.18em;
+  color: hsl(var(--muted-foreground));
+}
+
+.stub::after {
+  content: "";
+  width: 1.25rem;
+  height: 3.75rem;
+  background: repeating-linear-gradient(
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 7px,
+    currentColor 7px 11px,
+    transparent 11px 13px,
+    currentColor 13px 14px,
+    transparent 14px 17px
+  );
+}
+
+/* Half-round punches at each end of the tear line. */
+.film .paper::before,
+.film .paper::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--stub) - 0.5rem);
+  width: 1rem;
+  height: 0.5rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  z-index: 1;
+}
+
+.film .paper::before {
+  top: -1px;
+}
+
+.film .paper::after {
+  bottom: -1px;
+  rotate: 180deg;
+}
+
+.posters {
+  grid-area: 1 / 2;
+  width: 7rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.posters img {
+  grid-area: 1 / 1;
+  width: 60%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 2px solid hsl(var(--background));
+  border-radius: 0.25rem;
+  rotate: 5deg;
+}
+
+.posters img:first-child:not(:only-child) {
+  z-index: 1;
+  translate: 25% 3%;
+  rotate: 8deg;
+}
+
+.posters img + img {
+  translate: -25% -3%;
+  rotate: -10deg;
+}
+
+/* A film frame fills the same space while posters load or if none exist. */
+.posters:empty::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 85%;
+  aspect-ratio: 1.4;
+  border-block: 5px dashed hsl(var(--info) / 0.55);
+  background: hsl(var(--info) / 0.1);
+  rotate: 8deg;
+}
+
+.posters:empty::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.25rem;
+  aspect-ratio: 1;
+  background: hsl(var(--info));
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+  rotate: 8deg;
+}
+
+.notebook {
+  rotate: 0.75deg;
+}
+
 .notebook .paper {
-  grid-template-columns: 1fr 8.25rem;
-  gap: 0.5rem;
-  padding-top: 1rem;
-  padding-left: 2.75rem;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  padding: 1.75rem 1.5rem 1.75rem 2.75rem;
   background-image:
     linear-gradient(
       to right,
@@ -107,37 +245,34 @@
     );
 }
 
-.notebook .mark {
-  align-self: end;
-}
-
-.notebook .photo {
-  grid-area: 1 / 2;
-  align-self: center;
-  aspect-ratio: 1.5;
-  rotate: 3deg;
-  border: 5px solid white;
-  outline: 1px solid hsl(var(--border));
-}
-
-.notebook p,
-.notebook .paper > span {
-  grid-column: 1 / -1;
-}
-
 @media (min-width: 768px) {
-  .notebook .paper {
+  .plane,
+  .film {
+    grid-column: span 7;
+  }
+
+  .barbell,
+  .notebook {
+    grid-column: span 5;
+  }
+
+  .film {
+    --stub: 3.5rem;
+  }
+
+  .film .paper {
     grid-template-columns: 1fr 9rem;
-    column-gap: 2rem;
-    padding-right: 2.75rem;
+    grid-template-rows: auto 1fr auto;
+    padding: 1.75rem calc(var(--stub) + 1.25rem) 1.75rem 1.5rem;
   }
 
-  .notebook .photo {
+  .posters {
     grid-row: 1 / 4;
+    width: 100%;
   }
 
-  .notebook p,
-  .notebook .paper > span {
+  .film p,
+  .film .paper > span {
     grid-column: 1;
   }
 }
@@ -145,6 +280,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .entry {
     transition: translate 240ms ease-out;
+  }
+
+  .posters img {
+    transition: rotate 280ms ease-out;
+  }
+
+  .film .paper:is(:hover, :focus-visible) .posters img:first-child {
+    rotate: 12deg;
+  }
+
+  .film .paper:is(:hover, :focus-visible) .posters img + img {
+    rotate: -15deg;
   }
 
   .entry:focus-within {

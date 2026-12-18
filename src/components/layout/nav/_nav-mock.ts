@@ -41,6 +41,7 @@ export const adminNavData: NavItemData[] = [
   { id: "admin-dashboard", label: "Dashboard", path: "/admin" },
   { id: "admin-gallery", label: "Gallery", path: "/admin/gallery" },
   { id: "admin-places", label: "Places", path: "/admin/places" },
+  { id: "admin-watch", label: "Watch", path: "/admin/watch" },
   { id: "admin-gym", label: "Gym", path: "/admin/gym" },
   { id: "admin-files", label: "Files", path: "/admin/files" },
   { id: "admin-diagrams", label: "Diagrams", path: "/admin/diagrams" },

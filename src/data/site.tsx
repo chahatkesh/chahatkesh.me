@@ -223,7 +223,7 @@ export const architectureLayers: ArchitectureLayer[] = [
       },
       {
         label: "SWR",
-        detail: "Gallery, places, admin CRUD with optimistic UI",
+        detail: "Gallery, places, watch, admin CRUD with optimistic UI",
       },
       {
         label: "Custom Hooks",
@@ -245,13 +245,14 @@ export const architectureLayers: ArchitectureLayer[] = [
       {
         label: "API Routes",
         detail:
-          "Auth, gallery, places, gym, diagrams, gists, Spotify, visitors",
-        count: 32,
+          "Auth, gallery, places, watch, gym, diagrams, gists, Spotify, visitors",
+        count: 35,
       },
       {
         label: "Mongoose Models",
-        detail: "Admin, gallery, places, gym, diagrams, gists, visitors, files",
-        count: 12,
+        detail:
+          "Admin, gallery, places, watch, gym, diagrams, gists, visitors, files",
+        count: 13,
       },
       {
         label: "Data Modules",
@@ -547,6 +548,12 @@ export const pages: PageEntry[] = [
     renderType: "Static",
   },
   {
+    path: "/about/watch",
+    name: "Watch",
+    description: "Movies and series watched, with posters from TMDB",
+    renderType: "Static",
+  },
+  {
     path: "/about/journey",
     name: "Journey",
     description: "Interactive timeline of life events",
@@ -693,12 +700,12 @@ export const pages: PageEntry[] = [
 export const codebaseMetrics: CodebaseMetric[] = [
   {
     label: "Total Lines of Code",
-    value: "41,926+",
+    value: "43,689+",
     description: "TypeScript + TSX + CSS",
   },
   {
     label: "Components",
-    value: "136",
+    value: "139",
     description: "Across 8 categories: ui, shared, features, sections, etc.",
   },
   {
@@ -709,14 +716,14 @@ export const codebaseMetrics: CodebaseMetric[] = [
   },
   {
     label: "API Routes",
-    value: "33",
+    value: "36",
     description:
-      "Auth, gallery, places, gym, diagrams, gists, Spotify, visitors",
+      "Auth, gallery, places, watch, gym, diagrams, gists, Spotify, visitors",
   },
   {
     label: "Type Definition Files",
-    value: "11",
-    description: "Window augmentation, gallery, config, gtag, images",
+    value: "12",
+    description: "Window augmentation, gallery, watch, config, gtag, images",
   },
   {
     label: "Constant Modules",
@@ -731,8 +738,8 @@ export const codebaseMetrics: CodebaseMetric[] = [
   },
   {
     label: "Mongoose Models",
-    value: "12",
+    value: "13",
     description:
-      "Admin, gallery, places, gym, diagrams, gists, visitors, files",
+      "Admin, gallery, places, watch, gym, diagrams, gists, visitors, files",
   },
 ];

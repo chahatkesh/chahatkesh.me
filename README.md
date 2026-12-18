@@ -4,7 +4,7 @@ A modern, full-stack personal portfolio website built with Next.js 16, featuring
 
 ## Overview
 
-This portfolio website serves as a professional showcase for projects, skills, and experience. It combines cutting-edge web technologies with performance optimization, featuring MDX essays, dynamic content management, Spotify integration, GitHub and LeetCode activity tracking, gym training logs, and an admin panel for gallery, places, gym, diagrams, gists, files, and experience management. Until a theme is chosen, the page is light from 06:00 to 17:59 local time and dark overnight. The lamp at the top right of the screen stores a choice that overrides the clock.
+This portfolio website serves as a professional showcase for projects, skills, and experience. It combines cutting-edge web technologies with performance optimization, featuring MDX essays, dynamic content management, Spotify integration, GitHub and LeetCode activity tracking, gym training logs, and an admin panel for gallery, places, watch, gym, diagrams, gists, files, and experience management. Until a theme is chosen, the page is light from 06:00 to 17:59 local time and dark overnight. The lamp at the top right of the screen stores a choice that overrides the clock.
 
 **Live Site:** [chahatkesh.me](https://chahatkesh.me)
 
@@ -47,6 +47,7 @@ This portfolio website serves as a professional showcase for projects, skills, a
 - **Spotify Integration:** Live now-playing widget displaying current music
 - **Image Gallery:** Curated photo gallery with optimized image delivery
 - **Places Map:** Interactive visited-places map with pins, dates, and notes
+- **Watch List:** Movies and series I have watched, with posters and basic details
 - **Public Diagrams:** Shareable Mermaid diagram pages with zoomable read-only views
 - **Public Gists:** Shareable markdown document pages with clean reading layout
 - **Videos:** YouTube video catalog with individual video pages
@@ -68,6 +69,7 @@ This portfolio website serves as a professional showcase for projects, skills, a
 - **Protected Admin Panel:** JWT-based authentication system
 - **Gallery Management:** Upload, organize, and manage gallery images via Cloudinary
 - **Places Management:** Add and manage visited locations for the interactive public map
+- **Watch Management:** Search TMDB and add watched movies or series to the public watch list
 - **Gym Management:** Log workouts, exercises, and progress photos, and set up the streak wallpaper for an iPhone Shortcut
 - **Diagram Management:** Create and edit Mermaid diagram pages with public share links
 - **Gist Management:** Create and edit markdown note pages with clean public views
@@ -88,8 +90,8 @@ This portfolio website serves as a professional showcase for projects, skills, a
 ```
 src/
 ├── app/                    # Next.js app router pages
-│   ├── (main)/            # Public pages (home, about, writing, gym, projects, gallery, videos, stack, colophon, sitemap)
-│   ├── admin/             # Protected admin panel (gallery, places, gym, diagrams, gists, files, experience)
+│   ├── (main)/            # Public pages (home, about, writing, gym, watch, projects, gallery, videos, stack, colophon, sitemap)
+│   ├── admin/             # Protected admin panel (gallery, places, watch, gym, diagrams, gists, files, experience)
 │   ├── api/               # API routes (auth, content CRUD, spotify, visitors, coding-activity, wallpaper)
 │   ├── places/            # Interactive places map
 │   ├── links/             # Social links hub page
@@ -116,7 +118,7 @@ src/
 ├── data/                  # Static data (projects, experience, changelog, youtube, site metadata)
 ├── hooks/                 # Custom React hooks
 ├── lib/                   # Utilities (auth, MongoDB, SEO, writing, Spotify, GitHub, LeetCode, etc.)
-├── models/                # MongoDB models (admin, gallery, place, experience-gallery, diagram, gist, workout, exercise, gym-progress-photo, visitor, shared-file)
+├── models/                # MongoDB models (admin, gallery, place, watch-item, experience-gallery, diagram, gist, workout, exercise, gym-progress-photo, visitor, shared-file)
 ├── providers/             # React context providers
 ├── styles/                # Global styles, markdown, and light/dark theme tokens
 ├── types/                 # TypeScript type definitions

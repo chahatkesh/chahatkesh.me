@@ -143,6 +143,12 @@ export const getSitemapSections = cache(async (): Promise<SitemapSection[]> => {
       priority: 0.5,
     },
     {
+      url: `${baseUrl}/about/watch`,
+      lastModified: siteCreationDate,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
       url: `${baseUrl}/about/journey/btech`,
       lastModified: siteCreationDate,
       changeFrequency: "yearly",

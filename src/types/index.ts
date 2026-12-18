@@ -33,6 +33,16 @@ export type {
 } from "./places";
 
 export type {
+  WatchMediaType,
+  WatchItem,
+  WatchSearchResult,
+  WatchTitleSnapshot,
+  WatchListApiResponse,
+  WatchItemApiResponse,
+  WatchSearchApiResponse,
+} from "./watch";
+
+export type {
   WorkoutSetEntry,
   WorkoutExercise,
   WorkoutSession,

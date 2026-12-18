@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
+  Clapperboard,
   Dumbbell,
   File,
   FileText,
@@ -36,6 +37,12 @@ const DASHBOARD_LINKS: Array<{
     title: "Places",
     description: "Pin visited locations on the places map",
     icon: MapPinned,
+  },
+  {
+    href: "/admin/watch",
+    title: "Watch",
+    description: "Search TMDB and log movies or series you watched",
+    icon: Clapperboard,
   },
   {
     href: "/admin/gym",

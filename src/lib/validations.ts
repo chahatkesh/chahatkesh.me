@@ -210,6 +210,34 @@ export const updatePlaceSchema = z
   );
 
 // ---------------------------------------------------------------------------
+// Watch list
+// ---------------------------------------------------------------------------
+
+const watchedMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Watched month must be YYYY-MM");
+
+export const watchMediaTypeSchema = z.enum(["movie", "tv"]);
+
+export const createWatchItemSchema = z.object({
+  tmdbId: z.coerce.number().int().positive("TMDB id is required"),
+  mediaType: watchMediaTypeSchema,
+  watchedMonth: watchedMonthSchema.optional(),
+  watchedInTheatre: z.boolean().optional(),
+});
+
+export const updateWatchItemSchema = z.object({
+  watchedMonth: watchedMonthSchema,
+  watchedInTheatre: z.boolean(),
+});
+
+export const watchSearchQuerySchema = z
+  .string()
+  .trim()
+  .min(1, "Search query is required")
+  .max(120, "Search query is too long");
+
+// ---------------------------------------------------------------------------
 // Gym workouts
 // ---------------------------------------------------------------------------
 

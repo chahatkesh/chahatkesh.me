@@ -1,0 +1,12 @@
+import { generateOGImageResponse, OG_IMAGE_SIZE } from "~/lib/og-template";
+
+export const size = OG_IMAGE_SIZE;
+export const contentType = "image/png";
+
+export default async function Image() {
+  return generateOGImageResponse({
+    title: "Watch",
+    line: "Movies and series I have watched.",
+    facts: ["Movies", "Series"],
+  });
+}

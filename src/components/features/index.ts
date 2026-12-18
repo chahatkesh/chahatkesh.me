@@ -33,6 +33,9 @@ export * from "./place";
 // Videos
 export * from "./video";
 
+// Watch
+export * from "./watch";
+
 export * from "./changelog";
 
 export * from "./timeline";

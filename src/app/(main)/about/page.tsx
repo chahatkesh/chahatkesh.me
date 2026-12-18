@@ -26,6 +26,7 @@ import { PageHeader } from "~/components/shared";
 import Link from "next/link";
 import {
   ChevronRight,
+  Clapperboard,
   Dumbbell,
   Headphones,
   NotebookPen,
@@ -232,6 +233,17 @@ const AboutPage = () => {
                   />
                   travelling
                 </ImagePreview>
+                , watching{" "}
+                <Link
+                  href="/about/watch"
+                  className={`${badgeClass} bg-sky-500/15`}
+                >
+                  <Clapperboard
+                    aria-hidden="true"
+                    className="size-4 text-sky-300 light:text-sky-700"
+                  />
+                  films
+                </Link>
                 , listening to{" "}
                 <span className={`${badgeClass} bg-violet-500/15`}>
                   <Headphones
