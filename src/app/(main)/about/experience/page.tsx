@@ -11,7 +11,7 @@ export const metadata: Metadata = getSEOTags({
   openGraph: {
     title: `Experience — ${config.appName}`,
     description:
-      "Where I've shipped. Every role, what I built, what I learned, and what came out of it.",
+      "A few places I've worked. Every role, what I built, what I learned, and what came out of it.",
   },
   canonicalUrlRelative: "/about/experience",
 });
@@ -31,7 +31,7 @@ const ExperiencePage = () => {
           { name: "About", url: "/about" },
           { name: "Experience", url: "/about/experience" },
         ]}
-        title={<>Where I&apos;ve Shipped</>}
+        title={<>A Few Places I&apos;ve Worked</>}
         subtitle="Every role, what I built, and what I walked away knowing."
       />
 

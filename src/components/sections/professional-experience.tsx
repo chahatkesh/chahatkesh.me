@@ -16,7 +16,7 @@ const ProfessionalExperience = () => (
     className="mt-5 space-y-6"
   >
     <h2 id="experience-heading" className={typo({ variant: "h2" })}>
-      Where I&apos;ve Shipped
+      A Few Places I&apos;ve Worked
     </h2>
 
     <ol>

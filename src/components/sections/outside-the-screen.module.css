@@ -1,82 +1,159 @@
-/*
- * Desktop: the icon sits on the page. Hover fills the frame with the
- * photograph and brings the caption up in the bottom-right, on a fade
- * so the words stay readable. Touch screens that can show this frame
- * keep the photograph and caption visible, since they cannot hover.
- */
+.entry {
+  min-width: 0;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.25rem;
+  background-color: hsl(var(--card));
+}
 
 .photo {
-  opacity: 0;
-  transform: scale(1.06);
-  transition:
-    opacity 0.5s ease,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  aspect-ratio: 2.2;
+  object-fit: cover;
+  border-radius: 2px;
 }
 
-.veil {
-  opacity: 0;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 0.88) 0%,
-    rgb(0 0 0 / 0.72) 34%,
-    transparent 62%
-  );
-  transition: opacity 0.45s ease;
+.plane {
+  rotate: -1.5deg;
 }
 
-.caption {
-  opacity: 0;
-  text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
-  transform: translateY(0.4rem);
-  transition:
-    opacity 0.45s ease,
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+.plane .paper {
+  padding: 0.65rem 0.65rem 1rem;
 }
 
-.mark {
+/* A short strip of translucent paper tape across the print. */
+.plane .paper::before {
+  content: "";
   position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  width: 5.75rem;
-  height: 5.75rem;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  transition: opacity 0.35s ease;
+  top: -0.6rem;
+  left: 36%;
+  width: 28%;
+  height: 1.5rem;
+  rotate: -4deg;
+  background: rgb(215 192 143 / 0.65);
+  clip-path: polygon(0 0, 100% 0, 98% 38%, 100% 65%, 99% 100%, 1% 100%, 2% 58%);
 }
 
-.card:hover .photo,
-.card:focus-visible .photo {
-  opacity: 1;
-  transform: scale(1);
+.plane p,
+.plane .paper > span {
+  margin-inline: 0.6rem;
 }
 
-.card:hover .veil,
-.card:focus-visible .veil,
-.card:hover .caption,
-.card:focus-visible .caption {
-  opacity: 1;
+.plane .mark {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: end;
+  color: hsl(var(--ring));
 }
 
-.card:hover .caption,
-.card:focus-visible .caption {
-  transform: translateY(0);
+.plane .mark svg:first-child {
+  width: min(18vw, 6rem);
+  margin-bottom: -0.5rem;
 }
 
-.card:hover .mark,
-.card:focus-visible .mark {
-  opacity: 0;
+.barbell {
+  rotate: 1.5deg;
+  margin-inline: 2%;
 }
 
-@media (hover: none) {
-  .photo,
-  .veil,
-  .caption {
-    opacity: 1;
-    transform: none;
+.barbell .paper {
+  gap: 1rem;
+  background-image: linear-gradient(hsl(var(--danger) / 0.06), transparent);
+}
+
+.barbell .mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.barbell .mark::before {
+  content: "";
+  width: 70%;
+  height: 2.5rem;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.5px) 0 0 /
+    10px 10px;
+  color: hsl(var(--danger) / 0.65);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+
+.notebook {
+  grid-column: 1 / -1;
+}
+
+.notebook .paper {
+  grid-template-columns: 1fr 8.25rem;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  padding-left: 2.75rem;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 1.75rem,
+      hsl(var(--danger) / 0.35) 1.75rem 1.8125rem,
+      transparent 1.8125rem
+    ),
+    repeating-linear-gradient(
+      transparent 0 calc(1.75rem - 1px),
+      hsl(var(--foreground) / 0.08) 0 1.75rem
+    );
+}
+
+.notebook .mark {
+  align-self: end;
+}
+
+.notebook .photo {
+  grid-area: 1 / 2;
+  align-self: center;
+  aspect-ratio: 1.5;
+  rotate: 3deg;
+  border: 5px solid white;
+  outline: 1px solid hsl(var(--border));
+}
+
+.notebook p,
+.notebook .paper > span {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .notebook .paper {
+    grid-template-columns: 1fr 9rem;
+    column-gap: 2rem;
+    padding-right: 2.75rem;
   }
 
-  .mark {
-    opacity: 0;
+  .notebook .photo {
+    grid-row: 1 / 4;
+  }
+
+  .notebook p,
+  .notebook .paper > span {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry {
+    transition: translate 240ms ease-out;
+  }
+
+  .entry:focus-within {
+    translate: 0 -4px;
+  }
+
+  @media (hover: hover) {
+    .entry:hover {
+      translate: 0 -4px;
+    }
   }
 }

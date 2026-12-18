@@ -1,76 +1,55 @@
+import { ArrowUpRight, Mail } from "lucide-react";
 import dynamic from "next/dynamic";
 import config from "~/config";
 import { Socials } from "~/components/shared";
-import { Skeleton, typo } from "~/components/ui";
-import { cn } from "~/lib/utils";
+import ContactStamp from "./contact-stamp";
 
 const SpotifyNowPlaying = dynamic(
   () => import("~/components/features/spotify-now-playing"),
-  {
-    loading: () => (
-      <div className="flex gap-3">
-        <Skeleton className="h-16 w-16 rounded" />
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-3 w-3/4" />
-          <Skeleton className="h-2 w-1/2" />
-        </div>
-      </div>
-    ),
-  },
 );
 
-const ContactUs = () => {
+export default function ContactUs() {
   return (
-    <section aria-label="contact">
-      <div className="space-y-8">
-        <h2 className={typo({ variant: "h2" })}>Let&apos;s Build Something</h2>
-
-        <div className="grid gap-8 md:grid-cols-3">
-          {/* Left Column - Contact Info */}
-          <div className="space-y-4 md:col-span-2">
-            <p
-              className={cn(
-                typo({ variant: "paragraph", size: "sm" }),
-                "text-foreground/80",
-              )}
-            >
-              The best things I&apos;ve built started with a message from
-              someone I didn&apos;t know yet. If you have an idea, a product, a
-              problem worth solving, or just want to talk about architecture and
-              craft, my inbox is always open.
-            </p>
-            <p
-              className={cn(
-                typo({ variant: "paragraph", size: "sm" }),
-                "text-foreground/80",
-              )}
-            >
-              Reach out at{" "}
-              <a
-                href={`mailto:${config.social.email}`}
-                aria-label={config.social.email}
-                className="link-inline"
-              >
-                {config.social.email}
-              </a>
-            </p>
-          </div>
-
-          {/* Right Column - Spotify Now Playing */}
-          <div className="min-w-0">
-            <SpotifyNowPlaying />
-          </div>
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="group/contact relative rounded-2xl border border-border bg-card/40 px-5 pb-3 pt-6 sm:px-8 sm:pb-4 sm:pt-8"
+    >
+      <ContactStamp />
+      <div className="md:pr-40">
+        <h2
+          id="contact-heading"
+          className="pr-16 font-ubuntu text-2xl font-semibold leading-tight tracking-tight sm:pr-28 sm:text-3xl md:pr-0"
+        >
+          Let&apos;s Build Something
+        </h2>
+        <p className="mt-5 text-pretty text-sm leading-6 text-muted-foreground sm:mt-3 sm:text-[15px] sm:leading-7">
+          Some of my best projects started with a message from a stranger.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium sm:gap-x-5 sm:text-sm">
+          <a
+            className="el-focus-styles inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-ring/30 bg-ring/10 px-2 text-ring transition-colors hover:bg-ring/20 sm:px-3"
+            href={`mailto:${config.social.email}`}
+          >
+            <Mail aria-hidden className="size-4 shrink-0" />
+            <span className="[overflow-wrap:anywhere]">
+              {config.social.email}
+            </span>
+          </a>
+          <a
+            className="el-focus-styles inline-flex min-h-11 items-center gap-1 rounded-sm text-foreground transition-colors hover:text-ring"
+            href={config.social.cal}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Book a call <ArrowUpRight aria-hidden className="size-4" />
+          </a>
         </div>
-
-        <div className="space-y-3 pt-2">
-          <h3 className={cn(typo({ variant: "h2" }), "!text-lg")}>
-            Find me here
-          </h3>
-          <Socials />
-        </div>
+      </div>
+      <div className="mt-6 flex flex-col border-t border-dashed border-border pt-3 sm:pt-4 md:flex-row md:items-center md:justify-between md:gap-6">
+        <Socials />
+        <SpotifyNowPlaying />
       </div>
     </section>
   );
-};
-
-export default ContactUs;
+}

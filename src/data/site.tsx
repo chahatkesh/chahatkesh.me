@@ -8,9 +8,9 @@ import {
   SiFramer,
   SiRadixui,
   SiCloudinary,
+  SiReactquery,
   SiZod,
 } from "react-icons/si";
-import { TbBrandReactNative } from "react-icons/tb";
 import type { IconType } from "react-icons";
 
 // ---------------------------------------------------------------------------
@@ -52,10 +52,7 @@ export interface PerformanceMetric {
 
 export interface ColorToken {
   name: string;
-  hex: string;
-  desc: string;
   color: string;
-  border?: boolean;
 }
 
 export interface FontEntry {
@@ -156,7 +153,7 @@ export const techStack: TechItem[] = [
   {
     name: "React Query",
     version: "5",
-    icon: TbBrandReactNative,
+    icon: SiReactquery,
     color: "text-red-400 light:text-red-700",
     description: "Server state, polling, deduplication, cache invalidation",
     category: "data",
@@ -395,69 +392,36 @@ export const performanceStrategies: PerformanceMetric[] = [
 ];
 
 export const colorTokens: ColorToken[] = [
-  {
-    name: "Background",
-    hex: "hsl(240 10% 3.9%)",
-    desc: "--background",
-    color: "bg-background",
-    border: true,
-  },
-  {
-    name: "Accent / Ring",
-    hex: "hsl(182.7 100% 35.5%)",
-    desc: "--ring",
-    color: "bg-ring",
-  },
-  {
-    name: "Foreground",
-    hex: "hsl(0 0% 98%)",
-    desc: "--foreground",
-    color: "bg-foreground",
-    border: true,
-  },
-  {
-    name: "Muted Foreground",
-    hex: "hsl(240 5% 64.9%)",
-    desc: "--muted-foreground",
-    color: "bg-muted-foreground",
-  },
-  {
-    name: "Border",
-    hex: "hsl(240 3.7% 15.9%)",
-    desc: "--border",
-    color: "bg-border",
-  },
-  {
-    name: "Card / Surface",
-    hex: "hsl(240 5% 8%)",
-    desc: "--card",
-    color: "bg-card",
-    border: true,
-  },
+  { name: "Canvas", color: "bg-background" },
+  { name: "Border", color: "bg-border" },
+  { name: "Muted", color: "bg-muted-foreground" },
+  { name: "Text", color: "bg-foreground" },
+  { name: "Accent", color: "bg-ring" },
+  { name: "Gold", color: "bg-warning" },
 ];
 
 export const fonts: FontEntry[] = [
   {
+    family: "League Spartan",
+    usage: "Headings",
+    weights: "500, 600, 700",
+    className: "font-ubuntu font-semibold",
+  },
+  {
     family: "Outfit",
-    usage: "Body text, paragraphs, descriptions",
+    usage: "Body text",
     weights: "400–600",
     className: "font-sans",
   },
   {
-    family: "League Spartan",
-    usage: "Headings, section titles, nav labels",
-    weights: "500, 600, 700",
-    className: "font-ubuntu",
-  },
-  {
     family: "Lora",
-    usage: "Writing, poem section, italic accents, personal notes",
+    usage: "Essays & poetry",
     weights: "400, 600 (normal + italic)",
-    className: "font-poem",
+    className: "font-poem italic",
   },
   {
     family: "System Mono",
-    usage: "Code snippets, SHA hashes, paths",
+    usage: "Code & values",
     weights: "400",
     className: "font-mono",
   },
@@ -729,7 +693,7 @@ export const pages: PageEntry[] = [
 export const codebaseMetrics: CodebaseMetric[] = [
   {
     label: "Total Lines of Code",
-    value: "42,356+",
+    value: "41,926+",
     description: "TypeScript + TSX + CSS",
   },
   {

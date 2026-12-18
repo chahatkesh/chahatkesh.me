@@ -11,7 +11,7 @@ export default async function LatestWriting() {
     <section aria-labelledby="writing-heading" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="writing-heading" className={typo({ variant: "h2" })}>
-          Writing
+          Things I&apos;ve Been Thinking About
         </h2>
         <Link
           href="/about/writing"

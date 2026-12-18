@@ -1,712 +1,231 @@
-import { type Metadata } from "next";
-import dynamic from "next/dynamic";
-import { getSEOTags, renderBreadcrumbSchema } from "~/lib/seo";
-import config from "~/config";
 import {
-  PageHeader,
-  TabGroup,
-  AccordionSection,
-  RevealSection,
-  RevealCard,
-} from "~/components/shared";
-import { LiveTokenValue } from "~/components/shared/live-token-value";
-import { Skeleton } from "~/components/ui";
-import { cn } from "~/lib/utils";
+  BookOpen,
+  CalendarDays,
+  Dumbbell,
+  LampCeiling,
+  MapPin,
+  Radio,
+} from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getCommitCount } from "~/lib/github";
-import {
-  techStack,
-  architectureLayers,
-  designPatterns,
-  performanceStrategies,
-  colorTokens,
-  fonts,
-  codeQuality,
-  pages,
-  codebaseMetrics,
-} from "~/data/site";
-import {
-  FiGitCommit,
-  FiLayers,
-  FiZap,
-  FiLayout,
-  FiDatabase,
-  FiCpu,
-  FiCode,
-} from "react-icons/fi";
+import { SiEslint, SiPrettier, SiTypescript } from "react-icons/si";
+import { PageHeader } from "~/components/shared";
+import { typo } from "~/components/ui";
+import config from "~/config";
+import { colorTokens, fonts, techStack, type TechItem } from "~/data/site";
+import { getSEOTags, renderBreadcrumbSchema } from "~/lib/seo";
+import { cn } from "~/lib/utils";
+import Palette from "./palette";
 
-const MetricsChart = dynamic(
-  () =>
-    import("~/components/features/metrics-chart").then((m) => m.MetricsChart),
-  {
-    loading: () => (
-      <div className="space-y-4" aria-busy="true">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 w-12" />
-            </div>
-            <Skeleton className="h-8 w-full rounded-lg" />
-          </div>
-        ))}
-      </div>
-    ),
-  },
-);
+const description = `The type, colors, and code behind ${config.domainName}.`;
 
 export const metadata: Metadata = getSEOTags({
   title: "Colophon",
-  description:
-    "Stack, features, and design decisions behind this portfolio — Next.js, React, TypeScript, MongoDB.",
-  openGraph: {
-    title: `Colophon — ${config.appName}`,
-    description:
-      "How chahatkesh.me is built — architecture, stack, and engineering decisions.",
-  },
+  description,
+  openGraph: { title: `Colophon — ${config.appName}`, description },
   canonicalUrlRelative: "/colophon",
 });
 
-const LAYER_ICONS: Record<string, typeof FiLayers> = {
-  "Presentation Layer": FiLayout,
-  "State Management": FiCpu,
-  "Data Layer": FiDatabase,
-  Infrastructure: FiZap,
+const breadcrumbs = [
+  { name: "Home", url: "/" },
+  { name: "Colophon", url: "/colophon" },
+];
+
+const stackGroups = [
+  ["core", "Foundation"],
+  ["ui", "Interface"],
+  ["data", "Data & media"],
+  ["infra", "Hosting"],
+  ["quality", "Code quality"],
+] as const;
+
+type StackItem = Pick<TechItem, "name" | "icon" | "color"> & {
+  version?: string;
 };
 
-const ColophonPage = async () => {
-  const commitCount = await getCommitCount();
+const qualityTools: StackItem[] = [
+  {
+    name: "ESLint",
+    icon: SiEslint,
+    color: "text-violet-400 light:text-violet-700",
+  },
+  {
+    name: "Prettier",
+    icon: SiPrettier,
+    color: "text-amber-300 light:text-amber-700",
+  },
+  {
+    name: "Strict TypeScript",
+    icon: SiTypescript,
+    color: "text-blue-400 light:text-blue-700",
+  },
+];
 
-  // Featured tech stack items (priority 1)
-  const featuredTech = techStack.filter((t) => t.priority === 1);
-  const regularTech = techStack.filter((t) => !t.priority || t.priority > 1);
+const stackRow =
+  "grid gap-3 py-4 text-sm sm:grid-cols-[8rem_1fr] md:grid-cols-[12rem_1fr]";
 
-  // Group tech by category
-  const techByCategory = {
-    core: regularTech.filter((t) => t.category === "core"),
-    ui: regularTech.filter((t) => t.category === "ui"),
-    data: regularTech.filter((t) => t.category === "data"),
-    infra: regularTech.filter((t) => t.category === "infra"),
-  };
+const notes = [
+  {
+    icon: LampCeiling,
+    title: "The sky follows your clock",
+    text: "The theme shifts at 6 am and 6 pm.",
+  },
+  {
+    icon: BookOpen,
+    title: "Essay covers",
+    text: "Each title inspires its own illustration.",
+    href: "/about/writing",
+  },
+  {
+    icon: CalendarDays,
+    title: "Two colors, one day",
+    text: "GitHub and LeetCode share a square.",
+  },
+  {
+    icon: Radio,
+    title: "Now playing",
+    text: "Spotify updates pause as you scroll away.",
+    href: "/#contact",
+  },
+  {
+    icon: MapPin,
+    title: "A link to a pin",
+    text: "Shared links zoom straight to the pin.",
+    href: "/places",
+  },
+  {
+    icon: Dumbbell,
+    title: "Rest days count, too",
+    text: "Rest days get their own calendar color.",
+    href: "/about/gym",
+  },
+];
 
-  // Prepare metrics chart data with normalized values
-  const metricsChartData = codebaseMetrics.slice(0, 4).map((metric) => {
-    const numValue = parseInt(metric.value.replace(/[^0-9]/g, ""));
-    return {
-      label: metric.label,
-      value: numValue,
-      max: Math.max(numValue * 1.2, 100),
-      color: "hsl(182.7, 100%, 35.5%)",
-    };
-  });
-
+export default function ColophonPage() {
   return (
     <div className="space-y-8">
-      {renderBreadcrumbSchema([
-        { name: "Home", url: "/" },
-        { name: "Colophon", url: "/colophon" },
-      ])}
-
+      {renderBreadcrumbSchema(breadcrumbs)}
       <PageHeader
-        breadcrumbs={[
-          { name: "Home", url: "/" },
-          { name: "Colophon", url: "/colophon" },
-        ]}
-        title="Under the Hood"
-        subtitle="Stack, patterns, and the trade-offs behind this site."
+        breadcrumbs={breadcrumbs}
+        title="Colophon"
+        subtitle={description}
       />
 
-      <div className="space-y-12">
-        {/* Repository Stat Strip */}
-        <section>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            {[
-              {
-                icon: FiGitCommit,
-                value: commitCount > 0 ? commitCount.toLocaleString() : "100+",
-                label: "Commits",
-              },
-              {
-                icon: FiCode,
-                value: codebaseMetrics[0]?.value ?? "19k+",
-                label: "Lines of Code",
-              },
-              {
-                icon: FiLayout,
-                value: codebaseMetrics[1]?.value ?? "57",
-                label: "Components",
-              },
-              {
-                icon: FiZap,
-                value: codebaseMetrics[3]?.value ?? "17",
-                label: "API Routes",
-              },
-            ].map((stat, i) => (
-              <RevealCard key={stat.label} index={i}>
-                <div className="group h-full rounded-lg border border-border bg-card/50 p-4 transition-colors hover:border-ring/40 sm:p-5">
-                  <stat.icon className="text-xl text-ring transition-transform duration-300 group-hover:scale-110" />
-                  <p className="mt-3 font-mono text-2xl font-semibold text-foreground sm:text-3xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                    {stat.label}
-                  </p>
-                </div>
-              </RevealCard>
+      <article className="space-y-12 sm:space-y-14">
+        <section
+          id="design"
+          aria-labelledby="type-heading"
+          className="space-y-5"
+        >
+          <h2 id="type-heading" className={typo({ variant: "h2" })}>
+            Typefaces
+          </h2>
+          <ul className="grid grid-cols-2 gap-y-7 md:grid-cols-4">
+            {fonts.map((font) => (
+              <li
+                key={font.family}
+                className="border-border even:border-l even:pl-5 md:border-l md:pl-5 md:first:border-0 md:first:pl-0"
+              >
+                <p
+                  aria-hidden
+                  className={cn("mb-3 text-5xl leading-none", font.className)}
+                >
+                  Aa
+                </p>
+                <p className="text-sm font-medium">{font.family}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {font.usage}
+                </p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* Tabbed Content */}
-        <TabGroup
-          sticky
-          siblingNav
-          tabs={[
-            {
-              id: "stack",
-              label: "Stack & Architecture",
-              content: (
-                <div className="space-y-12">
-                  {/* Featured Tech Stack */}
-                  {featuredTech.length > 0 && (
-                    <RevealSection className="space-y-4">
-                      <h3 className="text-base font-semibold text-foreground">
-                        Core Technologies
-                      </h3>
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {featuredTech.map((tech, i) => (
-                          <RevealCard
-                            key={tech.name}
-                            index={i}
-                            className="group relative h-full overflow-hidden rounded-lg border border-border bg-card/50 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ring/40"
-                          >
-                            <div
-                              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ring/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                              aria-hidden
-                            />
-                            <tech.icon
-                              className={cn(
-                                "mb-3 text-xl transition-transform duration-300 group-hover:scale-110",
-                                tech.color,
-                              )}
-                            />
-                            <div className="mb-2 flex items-baseline justify-between">
-                              <span className="text-lg font-semibold text-foreground">
-                                {tech.name}
-                              </span>
-                              <span className="font-mono text-xs text-muted-foreground">
-                                v{tech.version}
-                              </span>
-                            </div>
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                              {tech.description}
-                            </p>
-                          </RevealCard>
-                        ))}
-                      </div>
-                    </RevealSection>
+        <Palette colors={colorTokens} />
+
+        <section id="stack" aria-labelledby="stack-heading">
+          <h2 id="stack-heading" className={typo({ variant: "h2" })}>
+            Built with
+          </h2>
+          <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground">
+            I render pages on the server and use client components for things
+            you can interact with, like the palette above.
+          </p>
+          <dl className="mt-2 divide-y divide-dashed divide-border">
+            {stackGroups.map(([category, label]) => (
+              <div key={category} className={stackRow}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd
+                  className={cn(
+                    "gap-x-3 gap-y-3 md:gap-x-6",
+                    category === "data"
+                      ? "grid grid-cols-2 md:flex md:flex-wrap"
+                      : "flex flex-wrap",
                   )}
+                >
+                  {(category === "quality"
+                    ? qualityTools
+                    : techStack.filter((tech) => tech.category === category)
+                  ).map((tech) => (
+                    <span
+                      key={tech.name}
+                      className="inline-flex items-center gap-2"
+                    >
+                      <tech.icon
+                        aria-hidden
+                        className={cn("size-4", tech.color)}
+                      />
+                      {tech.name}
+                      {category === "core" && (
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {tech.version}
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-                  {/* Tech Stack by Category */}
-                  <RevealSection className="space-y-6">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Technology Stack
-                    </h3>
-                    {(
-                      Object.entries(techByCategory) as [
-                        keyof typeof techByCategory,
-                        typeof techStack,
-                      ][]
-                    ).map(([cat, items]) => {
-                      if (items.length === 0) return null;
-                      const categoryLabel = {
-                        core: "Core Framework",
-                        ui: "UI & Animation",
-                        data: "Data & Validation",
-                        infra: "Infrastructure",
-                      }[cat];
-                      return (
-                        <div key={cat} className="space-y-3">
-                          <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                            {categoryLabel}
-                          </p>
-                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {items.map((tech) => (
-                              <div
-                                key={tech.name}
-                                className="flex items-start gap-3 rounded-lg border border-border bg-card/30 px-4 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                              >
-                                <tech.icon
-                                  className={cn(
-                                    "mt-0.5 flex-shrink-0 text-xl",
-                                    tech.color,
-                                  )}
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-baseline justify-between gap-2">
-                                    <span className="text-sm font-medium text-foreground/90">
-                                      {tech.name}
-                                    </span>
-                                    <span className="flex-shrink-0 font-mono text-[11px] text-muted-foreground">
-                                      v{tech.version}
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                                    {tech.description}
-                                  </p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </RevealSection>
-
-                  {/* Architecture Layers */}
-                  <RevealSection className="space-y-6">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Architecture Layers
-                    </h3>
-                    <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                      Four clean layers with strict dependency direction:
-                      Presentation → State → Data → Infrastructure. No circular
-                      imports, no spaghetti.
-                    </p>
-                    <div className="space-y-3">
-                      {architectureLayers.map((layer) => {
-                        const Icon = LAYER_ICONS[layer.name] ?? FiLayers;
-                        return (
-                          <AccordionSection
-                            key={layer.name}
-                            title={layer.name}
-                            defaultOpen={false}
-                            icon={<Icon />}
-                          >
-                            <div className="space-y-4">
-                              <p className="text-sm leading-relaxed text-muted-foreground">
-                                {layer.description}
-                              </p>
-                              <div className="grid gap-2 sm:grid-cols-2">
-                                {layer.items.map((item) => (
-                                  <div
-                                    key={item.label}
-                                    className="flex items-start gap-2 rounded-md bg-card/50 px-3 py-2"
-                                  >
-                                    <span className="mt-1 text-[10px] text-ring">
-                                      ●
-                                    </span>
-                                    <div className="min-w-0">
-                                      <div className="flex items-baseline gap-2">
-                                        <span className="text-sm font-medium text-foreground/90">
-                                          {item.label}
-                                        </span>
-                                        {item.count !== undefined && (
-                                          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                                            {item.count}
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="mt-0.5 text-xs text-muted-foreground">
-                                        {item.detail}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </AccordionSection>
-                        );
-                      })}
-                    </div>
-                  </RevealSection>
-
-                  {/* Design Patterns */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Design Patterns
-                    </h3>
-                    <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                      Patterns that keep the codebase maintainable, DRY, and
-                      easy to extend — each learned by solving a real problem
-                      during development.
-                    </p>
-                    <div className="space-y-3">
-                      {designPatterns.map((pattern) => (
-                        <div
-                          key={pattern.name}
-                          className="rounded-lg border border-border bg-card/30 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <h4 className="mb-1.5 font-ubuntu text-sm font-medium text-foreground">
-                            {pattern.name}
-                          </h4>
-                          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
-                            {pattern.description}
-                          </p>
-                          <code className="block overflow-x-auto rounded bg-muted px-3 py-2 font-mono text-xs text-ring/80">
-                            {pattern.example}
-                          </code>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
+        <section
+          id="performance"
+          aria-labelledby="details-heading"
+          className="space-y-5"
+        >
+          <h2 id="details-heading" className={typo({ variant: "h2" })}>
+            A few small details
+          </h2>
+          <ul className="grid gap-y-6 md:grid-cols-2 md:gap-x-12 md:gap-y-8">
+            {notes.map(({ icon: Icon, title, text, href }) => (
+              <li key={title} className="flex items-start gap-3">
+                <Icon
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-ring"
+                />
+                <div className="space-y-1.5 text-sm">
+                  <h3 className="font-medium">
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="el-focus-styles rounded-sm underline decoration-border underline-offset-4 hover:text-ring"
+                      >
+                        {title}
+                      </Link>
+                    ) : (
+                      title
+                    )}
+                  </h3>
+                  <p className="text-pretty leading-6 text-muted-foreground">
+                    {text}
+                  </p>
                 </div>
-              ),
-            },
-            {
-              id: "design",
-              label: "Design System",
-              content: (
-                <div className="space-y-12">
-                  {/* Philosophy Callout */}
-                  <RevealSection className="rounded-lg border border-border bg-card/30 p-6">
-                    <h3 className="mb-4 text-base font-semibold text-foreground">
-                      Design Philosophy
-                    </h3>
-                    <div className="space-y-3 text-sm leading-relaxed text-foreground/80">
-                      <p>
-                        Every pixel follows a single principle:{" "}
-                        <strong className="font-semibold text-ring">
-                          content-first minimalism
-                        </strong>
-                        . Pure black (#000) background creates focus, the cyan
-                        accent (hsl 182.7 100% 35.5%) guides attention without
-                        shouting, and animations follow &quot;motion with
-                        meaning&quot; — movements ≤20px, durations 200–500ms.
-                      </p>
-                      <p className="text-muted-foreground">
-                        Inspired by Apple&apos;s design language: know what to
-                        take away, not what to add.
-                      </p>
-                    </div>
-                  </RevealSection>
-
-                  {/* Color Tokens */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Color Palette
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                      {colorTokens.map((token) => (
-                        <div
-                          key={token.name}
-                          className="group rounded-lg border border-border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <div
-                            className={cn(
-                              "mb-3 h-20 w-full rounded-lg transition-transform duration-300 group-hover:scale-[1.02]",
-                              token.color,
-                              token.border &&
-                                "border-2 border-muted-foreground/30",
-                            )}
-                          />
-                          <p className="font-medium text-foreground/90">
-                            {token.name}
-                          </p>
-                          <p className="mt-1 font-mono text-xs text-muted-foreground">
-                            <LiveTokenValue name={token.desc} />
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {token.desc}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
-
-                  {/* Typography Specimens */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Typography
-                    </h3>
-                    <div className="space-y-4">
-                      {fonts.map((font) => (
-                        <div
-                          key={font.family}
-                          className="rounded-lg border border-border bg-card/30 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <p
-                            className={cn(
-                              "mb-3 text-4xl text-foreground",
-                              font.className,
-                              font.className === "font-ubuntu"
-                                ? "font-bold"
-                                : "font-medium",
-                            )}
-                          >
-                            {font.family}
-                          </p>
-                          <div className="flex flex-wrap gap-4 text-sm">
-                            <span className="text-muted-foreground">
-                              {font.usage}
-                            </span>
-                            <span className="text-muted-foreground">•</span>
-                            <span className="font-mono text-muted-foreground">
-                              Weights: {font.weights}
-                            </span>
-                          </div>
-                          <p
-                            className={cn(
-                              "mt-4 text-muted-foreground",
-                              font.className,
-                            )}
-                          >
-                            The quick brown fox jumps over the lazy dog
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
-
-                  {/* Responsive Breakpoints */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Responsive Breakpoints
-                    </h3>
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                      {[
-                        {
-                          name: "Mobile",
-                          size: "< 640px",
-                          prefix: "default",
-                        },
-                        { name: "Tablet", size: "≥ 640px", prefix: "sm:" },
-                        { name: "Laptop", size: "≥ 1024px", prefix: "lg:" },
-                        { name: "Desktop", size: "≥ 1280px", prefix: "xl:" },
-                      ].map((bp) => (
-                        <div
-                          key={bp.name}
-                          className="rounded-lg border border-border bg-card/30 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <p className="font-semibold text-foreground/90">
-                            {bp.name}
-                          </p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {bp.size}
-                          </p>
-                          <p className="mt-2 font-mono text-xs text-muted-foreground">
-                            {bp.prefix}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
-                </div>
-              ),
-            },
-            {
-              id: "performance",
-              label: "Performance & Quality",
-              content: (
-                <div className="space-y-12">
-                  {/* Performance Strategies */}
-                  <RevealSection className="space-y-6">
-                    <div className="space-y-2">
-                      <h3 className="text-base font-semibold text-foreground">
-                        Performance Strategies
-                      </h3>
-                      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                        Optimizations that keep this portfolio fast, efficient,
-                        and delightful to use — from server-side rendering to
-                        smart caching strategies.
-                      </p>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {performanceStrategies.map((strategy) => (
-                        <div
-                          key={strategy.label}
-                          className="rounded-lg border border-border bg-card/30 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <div className="mb-2 flex items-baseline justify-between gap-3">
-                            <h4 className="font-ubuntu text-sm font-medium text-foreground">
-                              {strategy.label}
-                            </h4>
-                            <span className="flex-shrink-0 rounded bg-ring/10 px-2 py-0.5 font-mono text-xs text-ring">
-                              {strategy.value}
-                            </span>
-                          </div>
-                          <p className="text-sm leading-relaxed text-muted-foreground">
-                            {strategy.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
-
-                  {/* Code Quality */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Code Quality Tools
-                    </h3>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {codeQuality.map((category) => (
-                        <div
-                          key={category.category}
-                          className="rounded-lg border border-border bg-card/30 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                        >
-                          <h4 className="mb-3 font-ubuntu font-semibold text-foreground">
-                            {category.category}
-                          </h4>
-                          <div className="space-y-2">
-                            {category.tools.map((tool) => (
-                              <div
-                                key={tool.name}
-                                className="flex items-start gap-2 rounded-md bg-card/50 px-3 py-2"
-                              >
-                                <span className="mt-0.5 text-[10px] text-ring">
-                                  ●
-                                </span>
-                                <div>
-                                  <div className="flex items-baseline gap-2">
-                                    <span className="text-sm font-medium text-foreground/80">
-                                      {tool.name}
-                                    </span>
-                                    {tool.config && (
-                                      <span className="font-mono text-[10px] text-muted-foreground">
-                                        {tool.config}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-xs text-muted-foreground">
-                                    {tool.purpose}
-                                  </p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </RevealSection>
-
-                  {/* Codebase Metrics Chart */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Codebase Metrics
-                    </h3>
-                    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-                      <div className="rounded-lg border border-border bg-card/30 p-6">
-                        <MetricsChart data={metricsChartData} showValues />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {codebaseMetrics.slice(4).map((metric) => (
-                          <div
-                            key={metric.label}
-                            className="rounded-lg border border-border bg-card/30 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-muted-foreground/30"
-                          >
-                            <p className="font-mono text-xl font-bold text-foreground">
-                              {metric.value}
-                            </p>
-                            <p className="mt-1 text-xs font-medium text-foreground/80">
-                              {metric.label}
-                            </p>
-                            <p className="mt-1 text-[10px] text-muted-foreground">
-                              {metric.description}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </RevealSection>
-
-                  {/* Route Map */}
-                  <RevealSection className="space-y-4">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Route Map
-                    </h3>
-                    <div className="overflow-hidden rounded-lg border border-border">
-                      <div className="hidden border-b border-border bg-background/80 px-4 py-2 text-[11px] uppercase tracking-wider text-muted-foreground sm:grid sm:grid-cols-[1fr_2fr_100px] sm:gap-4">
-                        <span>Path</span>
-                        <span>Description</span>
-                        <span className="text-right">Render</span>
-                      </div>
-                      {pages.map((page) => {
-                        const isDynamic = page.path.includes("[");
-                        const renderColor =
-                          page.renderType === "SSG"
-                            ? "text-success"
-                            : page.renderType === "ISR"
-                              ? "text-warning"
-                              : page.renderType === "SSR"
-                                ? "text-info"
-                                : "text-muted-foreground";
-
-                        const inner = (
-                          <>
-                            <div>
-                              <span
-                                className={cn(
-                                  "text-sm font-medium text-foreground/80",
-                                  !isDynamic &&
-                                    "group-hover:text-ring transition-colors",
-                                )}
-                              >
-                                {page.name}
-                              </span>
-                              <p className="font-mono text-[11px] text-muted-foreground sm:hidden">
-                                {page.path}
-                              </p>
-                            </div>
-                            <p className="hidden text-sm text-muted-foreground sm:block">
-                              {page.description}
-                            </p>
-                            <span
-                              className={cn(
-                                "font-mono text-[11px] text-right",
-                                renderColor,
-                              )}
-                            >
-                              {page.renderType}
-                            </span>
-                          </>
-                        );
-
-                        return isDynamic ? (
-                          <div
-                            key={page.path}
-                            className="grid gap-1 border-b border-border/50 px-4 py-3 hover:bg-card/30 transition-colors sm:grid-cols-[1fr_2fr_100px] sm:gap-4"
-                          >
-                            {inner}
-                          </div>
-                        ) : (
-                          <Link
-                            key={page.path}
-                            href={page.path}
-                            className="group grid gap-1 border-b border-border/50 px-4 py-3 hover:bg-card/30 transition-colors sm:grid-cols-[1fr_2fr_100px] sm:gap-4"
-                          >
-                            {inner}
-                          </Link>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-                      <span>
-                        <span className="text-muted-foreground">Static</span> —
-                        pre-rendered at build
-                      </span>
-                      <span>
-                        <span className="text-success">SSG</span> —
-                        generateStaticParams
-                      </span>
-                      <span>
-                        <span className="text-warning">ISR</span> — incremental
-                        revalidation
-                      </span>
-                      <span>
-                        <span className="text-info">SSR</span> — server-rendered
-                        on demand
-                      </span>
-                    </div>
-                  </RevealSection>
-                </div>
-              ),
-            },
-          ]}
-        />
-      </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
     </div>
   );
-};
-
-export default ColophonPage;
+}

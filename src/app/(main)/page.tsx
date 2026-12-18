@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import {
   AboutSection,
   ContactUs,
-  OutsideTheScreen,
   ProfessionalExperience,
   Skills,
 } from "~/components/sections";
@@ -77,7 +76,6 @@ const HomePage = () => {
         />
         <Skills />
         <LatestWriting />
-        <OutsideTheScreen variant="quiet" />
         <ContactUs />
       </div>
     </>

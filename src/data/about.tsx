@@ -13,34 +13,35 @@ import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
 // ── Hobbies ───────────────────────────────────────────────────────
 export interface Hobby {
   illustration: "notebook" | "barbell" | "plane";
-  title: string;
+  caption: string;
   label: string;
   href: string;
-  /** 1800×1200 (3:2). The about card crops with object-cover. */
   image: StaticImageData;
 }
 
 export const hobbies: Hobby[] = [
   {
-    illustration: "notebook",
-    title: "Writing",
-    label: "Essays & notes",
-    href: "/about/writing",
-    image: writingPhoto,
+    illustration: "plane",
+    caption:
+      "Three friends, a bike trip to Jibhi, and a trek to Raghupur Fort.",
+    label: "Explore places",
+    href: "/places",
+    image: travellingPhoto,
   },
   {
     illustration: "barbell",
-    title: "Gym",
-    label: "Training logs",
+    caption: "I turned a year of training into a lock-screen wallpaper.",
+    label: "Training log",
     href: "/about/gym",
     image: gymPhoto,
   },
   {
-    illustration: "plane",
-    title: "Travelling",
-    label: "Places I've been",
-    href: "/places",
-    image: travellingPhoto,
+    illustration: "notebook",
+    caption:
+      "Sometimes I write to explain things. Sometimes I write to myself.",
+    label: "Read my writing",
+    href: "/about/writing",
+    image: writingPhoto,
   },
 ];
 
