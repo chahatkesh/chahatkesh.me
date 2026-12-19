@@ -4,6 +4,7 @@ import config from "~/config";
 import { BRAND_ACCENT_HEX } from "~/constants";
 import { OG_SERIF, OG_SANS, ogWritingFonts } from "~/lib/og-fonts";
 import { normalizeOgFacts, OG_IMAGE_SIZE } from "~/lib/og-template";
+import type { WritingCategory } from "~/lib/writing";
 import { generateWritingCoverSvg } from "~/lib/writing-cover";
 
 const WRITING_LINE_MAX_LENGTH = 78;
@@ -33,14 +34,18 @@ export function generateWritingOGImage({
   title,
   subtitle,
   slug,
+  category,
   facts,
 }: {
   title: string;
   subtitle?: string;
   slug: string;
+  category?: WritingCategory;
   facts?: string[];
 }) {
-  const cover = svgDataUri(generateWritingCoverSvg({ slug, title }));
+  const cover = svgDataUri(
+    generateWritingCoverSvg({ slug, title, category, social: true }),
+  );
   const supporting = subtitle ? clipWritingLine(subtitle) : "";
   const footer = normalizeOgFacts(facts);
 

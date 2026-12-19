@@ -21,11 +21,18 @@ const frontmatterSchema = z.object({
   /** SEO / Open Graph description. */
   description: z.string().min(1).max(160),
   date: z.iso.date(),
+  category: z.enum(["engineering", "life-notes"]),
   tags: z.array(z.string().min(1)).default([]),
   draft: z.boolean().default(false),
 });
 
 export type WritingFrontmatter = z.infer<typeof frontmatterSchema>;
+export type WritingCategory = WritingFrontmatter["category"];
+
+export const WRITING_CATEGORY_LABELS: Record<WritingCategory, string> = {
+  engineering: "Engineering",
+  "life-notes": "Life Notes",
+};
 
 export interface WritingEntry extends WritingFrontmatter {
   slug: string;

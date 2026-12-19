@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -19,6 +20,8 @@ import { Button, Input, Label } from "~/components/ui";
 import { MotionDiv, PageLoader } from "~/components/shared";
 import { AdminDashboardCard } from "~/components/admin";
 import { isSafeAdminReturnPath } from "~/lib/admin-path";
+
+const DailyCard = dynamic(() => import("./daily-card"));
 
 const DASHBOARD_LINKS: Array<{
   href: string;
@@ -347,6 +350,7 @@ function AdminPageInner() {
         transition={{ duration: 0.35 }}
       >
         <div className="grid gap-3 sm:grid-cols-2">
+          <DailyCard />
           {DASHBOARD_LINKS.map((item) => {
             const Icon = item.icon;
             return (

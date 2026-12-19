@@ -33,6 +33,7 @@ export default async function Image({ params }: Props) {
   return generateWritingOGImage({
     slug: entry.slug,
     title: entry.title,
+    category: entry.category,
     subtitle: entry.subtitle,
     facts: [monthLabel, `${entry.readingTime} min read`, entry.tags[0] ?? ""],
   });

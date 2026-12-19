@@ -7,7 +7,11 @@ import { PageHeader } from "~/components/shared";
 import { WritingCover } from "~/components/features/writing/writing-cover";
 import { formatDate } from "~/lib/date-utils";
 import { getSEOTags, renderBreadcrumbSchema } from "~/lib/seo";
-import { getWritingEntries, getWritingEntry } from "~/lib/writing";
+import {
+  getWritingEntries,
+  getWritingEntry,
+  WRITING_CATEGORY_LABELS,
+} from "~/lib/writing";
 import "~/styles/markdown.css";
 
 type Props = {
@@ -109,23 +113,37 @@ export default async function WritingEntryPage({ params }: Props) {
       />
 
       <div className="relative aspect-[2/1] overflow-hidden rounded-xl sm:aspect-[2.2/1] sm:rounded-2xl">
-        <WritingCover slug={entry.slug} title={entry.title} />
+        <WritingCover
+          slug={entry.slug}
+          title={entry.title}
+          category={entry.category}
+        />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-border pb-8 font-poem text-xs text-muted-foreground">
-        <time dateTime={entry.date}>{formatDate(entry.date)}</time>
-        <span aria-hidden>·</span>
-        <span className="flex items-center gap-1">
-          <Clock3 aria-hidden className="size-3" />
-          {entry.readingTime} min read
+      <div className="flex flex-col items-center justify-center gap-x-3 gap-y-1 border-b border-border pb-8 font-poem text-xs text-muted-foreground sm:flex-row">
+        <div className="flex items-center gap-3">
+          <span className="font-medium">
+            {WRITING_CATEGORY_LABELS[entry.category]}
+          </span>
+          <span aria-hidden>·</span>
+          <time dateTime={entry.date}>{formatDate(entry.date)}</time>
+        </div>
+        <span aria-hidden className="hidden sm:inline">
+          ·
         </span>
-        <span aria-hidden>·</span>
-        <a
-          href={`/about/writing/${entry.slug}.md`}
-          className="transition-colors hover:text-ring"
-        >
-          Markdown
-        </a>
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1">
+            <Clock3 aria-hidden className="size-3" />
+            {entry.readingTime} min read
+          </span>
+          <span aria-hidden>·</span>
+          <a
+            href={`/about/writing/${entry.slug}.md`}
+            className="transition-colors hover:text-ring"
+          >
+            Markdown
+          </a>
+        </div>
       </div>
 
       <article className="markdown-body markdown-github writing-prose w-full">

@@ -3,11 +3,13 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Navbar, { type NavbarVariant } from "./nav";
+import type { NavItemData } from "./nav/_nav-mock";
 import { useScrolled } from "~/hooks";
 import { cn } from "~/lib/utils";
 
 interface SiteHeaderProps {
   variant?: NavbarVariant;
+  items?: NavItemData[];
 }
 
 const pastHomeIntro = () => window.scrollY >= window.innerHeight * 0.3;
@@ -16,7 +18,7 @@ const pastHomeIntro = () => window.scrollY >= window.innerHeight * 0.3;
  * Sticky site chrome. Stays pinned while scrolling, and picks up a frosted
  * bar once content starts sliding underneath so links stay readable.
  */
-const SiteHeader = ({ variant = "public" }: SiteHeaderProps) => {
+const SiteHeader = ({ variant = "public", items }: SiteHeaderProps) => {
   const pathname = usePathname();
   const isHome = variant === "public" && pathname === "/";
   const scrolled = useScrolled(isHome ? pastHomeIntro : undefined);
@@ -59,7 +61,7 @@ const SiteHeader = ({ variant = "public" }: SiteHeaderProps) => {
       )}
     >
       <div className="container">
-        <Navbar variant={variant} />
+        <Navbar variant={variant} items={items} />
       </div>
     </header>
   );

@@ -700,12 +700,12 @@ export const pages: PageEntry[] = [
 export const codebaseMetrics: CodebaseMetric[] = [
   {
     label: "Total Lines of Code",
-    value: "43,689+",
+    value: "45,250+",
     description: "TypeScript + TSX + CSS",
   },
   {
     label: "Components",
-    value: "139",
+    value: "140",
     description: "Across 8 categories: ui, shared, features, sections, etc.",
   },
   {
@@ -738,7 +738,7 @@ export const codebaseMetrics: CodebaseMetric[] = [
   },
   {
     label: "Mongoose Models",
-    value: "13",
+    value: "14",
     description:
       "Admin, gallery, places, watch, gym, diagrams, gists, visitors, files",
   },
