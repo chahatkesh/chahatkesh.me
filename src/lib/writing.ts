@@ -159,7 +159,7 @@ function unwrapMdxComponents(body: string) {
     .trim();
 }
 
-export function writingToMarkdown(
+function writingToMarkdown(
   slug: string,
   frontmatter: WritingFrontmatter,
   source: string,

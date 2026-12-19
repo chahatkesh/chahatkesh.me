@@ -10,7 +10,7 @@ import { monthlyChangelog } from "~/data/changelog";
 import { getWritingEntries } from "~/lib/writing";
 import { getAllStacks } from "~/lib/stack-utils";
 
-export interface SitemapSection {
+interface SitemapSection {
   id: string;
   label: string;
   entries: MetadataRoute.Sitemap;

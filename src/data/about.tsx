@@ -50,7 +50,7 @@ export const hobbies: Hobby[] = [
 ];
 
 // ── Desk / Workspace Setup ────────────────────────────────────────
-export interface DeskItem {
+interface DeskItem {
   name: string;
   icon: ReactNode;
 }
@@ -75,7 +75,7 @@ export const deskSetup: DeskItem[] = [
 ];
 
 // ── Portfolio Evolution ───────────────────────────────────────────
-export interface PortfolioVersion {
+interface PortfolioVersion {
   version: string;
   label: string;
   url?: string;

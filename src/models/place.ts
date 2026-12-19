@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IPlace extends mongoose.Document {
+interface IPlace extends mongoose.Document {
   name: string;
   location: string;
   shortNote?: string;

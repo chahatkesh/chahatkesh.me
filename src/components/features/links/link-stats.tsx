@@ -9,8 +9,8 @@ import { API_ROUTES, LEETCODE_STALE_TIME_MS } from "~/constants";
 import { fetcher } from "~/lib/fetcher";
 import { type LeetCodeStats } from "~/lib/leetcode";
 import type { CodingActivityData } from "~/components/features/coding-activity/types";
-import { LocalTime } from "~/components/features/links/local-time";
 import { cn } from "~/lib/utils";
+import { LocalTime } from "./local-time";
 
 const statLinkClassName =
   "inline-flex items-center gap-1.5 text-[13px] text-muted-foreground/75 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm";

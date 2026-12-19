@@ -104,14 +104,3 @@ export function groupByType(
   }
   return groups;
 }
-
-/** Count changes per type, preserving display order and skipping zeros. */
-export function countByType(
-  changes: ChangelogChange[],
-): { type: ChangelogChangeType; count: number }[] {
-  const groups = groupByType(changes);
-  return TYPE_ORDER.map((type) => ({
-    type,
-    count: groups[type]?.length ?? 0,
-  })).filter((entry) => entry.count > 0);
-}

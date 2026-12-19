@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 
-export const WATCH_MEDIA_TYPES = ["movie", "tv"] as const;
-export type WatchMediaType = (typeof WATCH_MEDIA_TYPES)[number];
+const WATCH_MEDIA_TYPES = ["movie", "tv"] as const;
+type WatchMediaType = (typeof WATCH_MEDIA_TYPES)[number];
 
-export interface IWatchItem extends mongoose.Document {
+interface IWatchItem extends mongoose.Document {
   tmdbId: number;
   mediaType: WatchMediaType;
   title: string;

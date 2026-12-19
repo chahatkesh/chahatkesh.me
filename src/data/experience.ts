@@ -268,7 +268,7 @@ export const experiences: Experience[] = [
       "Next.js",
       "TypeScript",
       "Tailwind CSS",
-      "shadcn/ui",
+      "Shadcn Ui",
       "LiveKit",
       "Framer Motion",
       "REST APIs",

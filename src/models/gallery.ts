@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IGalleryImage extends mongoose.Document {
+interface IGalleryImage extends mongoose.Document {
   title: string;
   location: string;
   date: string;

@@ -12,13 +12,13 @@ const STROKE = 13.5;
 const GAP = 4.75;
 const RING_PX = 156;
 
-export const RING_COLORS = {
+const RING_COLORS = {
   sessions: "var(--ring-sessions)",
   groups: "var(--ring-groups)",
   time: "var(--ring-time)",
 } as const;
 
-export interface WeekRingMetrics {
+interface WeekRingMetrics {
   sessions: number;
   groups: number;
   durationMin: number;
@@ -26,7 +26,7 @@ export interface WeekRingMetrics {
   weeklyDurationGoal: number;
 }
 
-export interface RingValue {
+interface RingValue {
   key: keyof typeof RING_COLORS;
   label: string;
   color: string;
@@ -48,7 +48,7 @@ export function weekToRingMetrics(
   };
 }
 
-export function buildRingValues(metrics: WeekRingMetrics): RingValue[] {
+function buildRingValues(metrics: WeekRingMetrics): RingValue[] {
   const move = metrics.weeklyGoal ? metrics.sessions / metrics.weeklyGoal : 0;
   const coverage = metrics.groups / MUSCLE_GROUPS.length;
   const load = metrics.weeklyDurationGoal

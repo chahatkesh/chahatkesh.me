@@ -13,7 +13,7 @@ export type StackCopyMeta = {
 };
 
 /** Stable slug overrides for names that slugify ambiguously. */
-export const STACK_SLUG_OVERRIDES: Record<string, string> = {
+const STACK_SLUG_OVERRIDES: Record<string, string> = {
   "C++": "cpp",
   C: "c",
   "@dnd-kit": "dnd-kit",
@@ -56,7 +56,7 @@ export const STACK_SUBTITLES: Record<string, string> = {
   "Tailwind CSS": "Consistent UI quickly — tokens and utilities site-wide.",
   "Chakra UI":
     "Accessible primitives and theming without reinventing the base.",
-  "shadcn/ui": "Radix-backed components I own with accessible defaults.",
+  "Shadcn Ui": "Radix-backed components I own with accessible defaults.",
   "Aceternity UI":
     "Motion-forward treatments that feel intentional, not generic.",
   "Framer Motion":
@@ -216,9 +216,10 @@ export const STACK_COPY: Record<string, StackCopyMeta> = {
     description:
       "Chakra UI gives me accessible primitives and theming so a team can ship a dashboard without reinventing base components or fighting focus states.",
   },
-  "shadcn/ui": {
+  "Shadcn Ui": {
     description:
-      "shadcn/ui gives me Radix-backed components I own in the repo — accessible defaults with Tailwind-level control, without a black-box component package.",
+      "Shadcn Ui gives me Radix-backed components I own in the repo — accessible defaults with Tailwind-level control, without a black-box component package.",
+    aliases: ["shadcn/ui"],
   },
   "Aceternity UI": {
     description:

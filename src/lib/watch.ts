@@ -1,6 +1,6 @@
 import type { WatchMediaType } from "~/types/watch";
 
-export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
+const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 
 export function watchPosterUrl(
   posterPath: string | null | undefined,
@@ -43,7 +43,7 @@ function watchMonthMatch(value: string) {
 }
 
 /** Year from `YYYY-MM`, or an empty string when the value is not a month. */
-export function watchYear(value: string): string {
+function watchYear(value: string): string {
   return watchMonthMatch(value)?.[1] ?? "";
 }
 

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IDiagram extends mongoose.Document {
+interface IDiagram extends mongoose.Document {
   title: string;
   slug: string;
   mermaidCode: string;

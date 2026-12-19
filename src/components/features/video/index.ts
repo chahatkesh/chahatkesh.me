@@ -1,4 +1,3 @@
-export { VideoCard } from "./video-card";
 export { VideoList } from "./video-list";
 export { VideoDescription } from "./video-description";
 export { VideoMeta } from "./video-meta";

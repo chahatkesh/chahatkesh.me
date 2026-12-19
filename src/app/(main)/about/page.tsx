@@ -6,11 +6,14 @@ import {
   OutsideTheScreen,
   ProfessionalExperience,
 } from "~/components/sections";
-import { ImagePreview } from "~/components/sections/image-preview";
+import {
+  ImagePreview,
+  LinkPreviewImage,
+  PageHeader,
+} from "~/components/shared";
 import { NitjBadge } from "~/components/shared/nitj-badge";
 import { badgeClass, PreviewBadge } from "~/components/shared/preview-badge";
 import { ReadMore } from "~/components/shared/read-more";
-import { LinkPreviewImage } from "~/components/features/link-preview-image";
 import workspaceImage from "~/assets/images/workspace-desk.jpg";
 import illustration from "~/assets/images/illustration.png";
 import layr from "~/assets/images/experience/Layr.svg";
@@ -22,7 +25,6 @@ import resume from "~/assets/images/preview/resume.png";
 import writingPhoto from "~/assets/images/hobby/writing.jpg";
 import gymPhoto from "~/assets/images/hobby/gym.jpg";
 import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
-import { PageHeader } from "~/components/shared";
 import Link from "next/link";
 import {
   ChevronRight,

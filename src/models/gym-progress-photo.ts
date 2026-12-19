@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IGymProgressPhoto extends mongoose.Document {
+interface IGymProgressPhoto extends mongoose.Document {
   date: string;
   imageUrl: string;
   publicId: string;

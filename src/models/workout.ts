@@ -7,7 +7,7 @@ import {
 } from "~/constants/gym";
 import type { CardioType, MuscleGroup } from "~/constants/gym";
 
-export interface IWorkoutSet {
+interface IWorkoutSet {
   reps: number;
   weight: number;
 }

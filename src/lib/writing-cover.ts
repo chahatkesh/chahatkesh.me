@@ -1,16 +1,16 @@
 import type { WritingCategory } from "~/lib/writing";
 
-export const WRITING_COVER_VIEWBOX = { width: 1600, height: 900 } as const;
+const WRITING_COVER_VIEWBOX = { width: 1600, height: 900 } as const;
 
-export type WritingCoverAppearance = "dark" | "light";
+type WritingCoverAppearance = "dark" | "light";
 
-export type WritingCoverPalette = {
+type WritingCoverPalette = {
   bg: string;
   ink: string;
   accent: string;
 };
 
-export const WRITING_COVER_PALETTES = {
+const WRITING_COVER_PALETTES = {
   brass: { bg: "#17140f", ink: "#eee6d6", accent: "#d2ae6e" },
   rose: { bg: "#171013", ink: "#f0e4e7", accent: "#d68e9c" },
   iris: { bg: "#121019", ink: "#e8e4f0", accent: "#a797d4" },
@@ -21,8 +21,14 @@ export const WRITING_COVER_PALETTES = {
   slate: { bg: "#0f141a", ink: "#e0e8f0", accent: "#8eaccb" },
 } as const satisfies Record<string, WritingCoverPalette>;
 
+/** Engineering covers share one plate. Life Notes use their own paper. */
+const ENGINEERING_PLATE = {
+  dark: "#0f141a",
+  light: "#eff3f7",
+} as const;
+
 /** Same motifs, printed on tinted paper instead of a dark plate. */
-export const WRITING_COVER_PALETTES_LIGHT = {
+const WRITING_COVER_PALETTES_LIGHT = {
   brass: { bg: "#f5f0e6", ink: "#3a3025", accent: "#a8742f" },
   rose: { bg: "#f7eff1", ink: "#3e2a30", accent: "#b05a6c" },
   iris: { bg: "#f2f0f7", ink: "#2f2a3e", accent: "#6f5ca6" },
@@ -36,24 +42,7 @@ export const WRITING_COVER_PALETTES_LIGHT = {
   WritingCoverPalette
 >;
 
-export const WRITING_COVER_MOTIFS = [
-  "home",
-  "company",
-  "uncertainty",
-  "growth",
-  "writing",
-  "structure",
-  "architecture",
-  "backend",
-  "cake",
-] as const;
-
-export type WritingCoverMotif = (typeof WRITING_COVER_MOTIFS)[number];
-
-const MOTIF_PALETTE: Record<
-  WritingCoverMotif,
-  keyof typeof WRITING_COVER_PALETTES
-> = {
+const MOTIF_PALETTE = {
   home: "brass",
   company: "rose",
   uncertainty: "iris",
@@ -63,24 +52,11 @@ const MOTIF_PALETTE: Record<
   architecture: "copper",
   backend: "teal",
   cake: "cocoa",
-};
+} as const satisfies Record<string, keyof typeof WRITING_COVER_PALETTES>;
 
-export type WritingCoverSpec = {
-  motif: WritingCoverMotif;
-  palette: WritingCoverPalette;
-  seed: number;
-};
+type WritingCoverMotif = keyof typeof MOTIF_PALETTE;
 
-function hashString(input: string): number {
-  let hash = 2166136261;
-  for (let index = 0; index < input.length; index += 1) {
-    hash ^= input.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-export function inferWritingCoverMotif(
+function inferWritingCoverMotif(
   title: string,
   category?: WritingCategory,
 ): WritingCoverMotif {
@@ -102,20 +78,6 @@ export function inferWritingCoverMotif(
   if (/(backend|server|request)/.test(text)) return "backend";
 
   return "growth";
-}
-
-export function getWritingCoverSpec(
-  slug: string,
-  title: string,
-  category?: WritingCategory,
-): WritingCoverSpec {
-  const motif = inferWritingCoverMotif(title, category);
-
-  return {
-    motif,
-    palette: WRITING_COVER_PALETTES[MOTIF_PALETTE[motif]],
-    seed: hashString(slug),
-  };
 }
 
 function coverId(
@@ -473,8 +435,6 @@ export function generateWritingCoverSvg({
   const pen = createPen(palette, appearance);
   const grainId = coverId(slug, "grain", appearance);
   const fibersId = coverId(slug, "fibers", appearance);
-  const glowId = coverId(slug, "glow", appearance);
-  const sheenId = coverId(slug, "sheen", appearance);
   const isDark = appearance === "dark";
   const paper = category === "life-notes";
   const drawing = motifMarkup(motif, pen, width, height);
@@ -484,22 +444,11 @@ export function generateWritingCoverSvg({
       ? `<g transform="translate(${width * 0.05} -110) scale(0.9)">${drawing}</g>`
       : drawing;
 
-  const surfaceDefs = paper
-    ? paperFibers(fibersId, isDark)
-    : `<radialGradient id="${glowId}" cx="50%" cy="50%" r="55%">
-      <stop offset="0%" stop-color="${palette.accent}" stop-opacity="${isDark ? 0.16 : 0.1}" />
-      <stop offset="100%" stop-color="${palette.accent}" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="${sheenId}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="${isDark ? 0.04 : 0.3}" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-    </linearGradient>`;
+  const surfaceDefs = paper ? paperFibers(fibersId, isDark) : "";
   const background = paper
     ? `<rect width="${width}" height="${height}" fill="${isDark ? "#22211f" : "#f7efdd"}" />
   <rect width="${width}" height="${height}" fill="url(#${fibersId})" />`
-    : `<rect width="${width}" height="${height}" fill="${palette.bg}" />
-  <rect width="${width}" height="${height}" fill="url(#${sheenId})" />
-  <rect width="${width}" height="${height}" fill="url(#${glowId})" />`;
+    : `<rect width="${width}" height="${height}" fill="${isDark ? ENGINEERING_PLATE.dark : ENGINEERING_PLATE.light}" />`;
   const grainOpacity = paper ? 0.11 : isDark ? 0.035 : 0.04;
   const grain = `<rect width="${width}" height="${height}" filter="url(#${grainId})" opacity="${grainOpacity}" />`;
 

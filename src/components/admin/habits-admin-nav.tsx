@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "~/lib/utils";
 
-export type HabitsAdminSection = "track" | "list" | "analysis";
+type HabitsAdminSection = "track" | "list" | "analysis";
 
 const ITEMS: Array<{
   id: HabitsAdminSection;

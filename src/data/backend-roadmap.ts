@@ -1,14 +1,14 @@
-export interface RoadmapTopic {
+interface RoadmapTopic {
   name: string;
   hint: string;
 }
 
-export interface RoadmapSection {
+interface RoadmapSection {
   title: string;
   topics: RoadmapTopic[];
 }
 
-export interface RoadmapModule {
+interface RoadmapModule {
   id: string;
   number: string;
   name: string;

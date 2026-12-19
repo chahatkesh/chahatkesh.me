@@ -57,5 +57,3 @@ export function isAdminNavActive(path: string, pathname: string): boolean {
   if (path === "/admin") return pathname === "/admin";
   return pathname === path || pathname.startsWith(`${path}/`);
 }
-
-export type NavType = typeof navData;

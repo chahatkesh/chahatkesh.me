@@ -17,7 +17,7 @@ import {
 } from "~/lib/gym";
 import type { GymDaySummary, GymSummary } from "~/types/gym";
 
-export type WallpaperDayState = "training" | "rest" | "inactive";
+type WallpaperDayState = "training" | "rest" | "inactive";
 
 export interface WallpaperDayDot {
   date: string;
@@ -49,7 +49,7 @@ export interface WallpaperLayout {
 }
 
 /** Formats a Date as YYYY-MM-DD in IST for wallpaper day boundaries. */
-export function formatGymDateInTimeZone(
+function formatGymDateInTimeZone(
   date: Date,
   timeZone: string = WALLPAPER_TIMEZONE,
 ): string {

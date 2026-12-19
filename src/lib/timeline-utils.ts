@@ -18,7 +18,7 @@ export type TimelineKind = (typeof TIMELINE_KINDS)[number];
 
 export type TimelinePrecision = "day" | "month";
 
-export type WritingTimelineInput = {
+type WritingTimelineInput = {
   slug: string;
   title: string;
   subtitle: string;
@@ -41,7 +41,7 @@ export type UnifiedTimelineItem = {
   precision: TimelinePrecision;
 };
 
-export type TimelineKindMeta = {
+type TimelineKindMeta = {
   label: string;
   shortLabel: string;
   dot: string;
@@ -338,80 +338,6 @@ export function buildUnifiedTimeline(
   );
 }
 
-export function getTimelineYears(
-  items: UnifiedTimelineItem[],
-  now: Date = new Date(),
-): number[] {
-  const years = new Set<number>();
-
-  for (const item of items) {
-    years.add(parseISODate(item.start).getFullYear());
-    if (item.end) years.add(parseISODate(item.end).getFullYear());
-    if (item.ongoing) years.add(now.getFullYear());
-  }
-
-  return [...years].sort((a, b) => b - a);
-}
-
-export function countByKind(
-  items: UnifiedTimelineItem[],
-): Record<TimelineKind, number> {
-  return TIMELINE_KINDS.reduce(
-    (counts, kind) => {
-      counts[kind] = items.filter((item) => item.kind === kind).length;
-      return counts;
-    },
-    {} as Record<TimelineKind, number>,
-  );
-}
-
-export function itemIntersectsYear(
-  item: UnifiedTimelineItem,
-  year: number,
-  now: Date = new Date(),
-): boolean {
-  const start = parseISODate(item.start);
-  const end = item.ongoing ? now : item.end ? parseISODate(item.end) : start;
-
-  return start.getFullYear() <= year && end.getFullYear() >= year;
-}
-
-export function itemIntersectsMonth(
-  item: UnifiedTimelineItem,
-  year: number,
-  month: number,
-  now: Date = new Date(),
-): boolean {
-  const start = parseISODate(item.start);
-  const end = item.ongoing ? now : item.end ? parseISODate(item.end) : start;
-  const monthStart = new Date(year, month, 1);
-  const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
-
-  return start <= monthEnd && end >= monthStart;
-}
-
-export function yearPlacement(
-  item: UnifiedTimelineItem,
-  year: number,
-  now: Date = new Date(),
-): { left: number; width: number } {
-  const yearStart = new Date(year, 0, 1);
-  const yearEnd = new Date(year, 11, 31, 23, 59, 59);
-  const start = parseISODate(item.start);
-  const rawEnd = item.ongoing ? now : item.end ? parseISODate(item.end) : start;
-  const visibleStart = start < yearStart ? yearStart : start;
-  const visibleEnd = rawEnd > yearEnd ? yearEnd : rawEnd;
-  const span = yearEnd.getTime() - yearStart.getTime();
-  const left = ((visibleStart.getTime() - yearStart.getTime()) / span) * 100;
-  const right = ((visibleEnd.getTime() - yearStart.getTime()) / span) * 100;
-  const isRange = Boolean(item.end || item.ongoing);
-
-  return {
-    left: Math.max(0, Math.min(left, 100)),
-    width: isRange ? Math.max(right - left, 1.4) : 0,
-  };
-}
-
 export function formatTimelineDate(item: UnifiedTimelineItem): string {
   const start = parseISODate(item.start);
   const startLabel = formatDateLabel(start, item.precision);
@@ -448,14 +374,6 @@ function formatDateLabel(date: Date, precision: TimelinePrecision): string {
   return `${MONTH_LABELS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
-export function formatCompactDate(item: UnifiedTimelineItem): string {
-  const start = parseISODate(item.start);
-  if (item.precision === "month") {
-    return `${MONTH_LABELS[start.getMonth()]} ${String(start.getFullYear()).slice(2)}`;
-  }
-  return `${MONTH_LABELS[start.getMonth()]} ${start.getDate()}`;
-}
-
 export function getMonthKeys(
   items: UnifiedTimelineItem[],
   now: Date = new Date(),
@@ -487,16 +405,6 @@ export function getMonthKeys(
   }
 
   return keys;
-}
-
-export function monthDensity(
-  items: UnifiedTimelineItem[],
-  year: number,
-  month: number,
-  now: Date = new Date(),
-): number {
-  return items.filter((item) => itemIntersectsMonth(item, year, month, now))
-    .length;
 }
 
 /** Stable CSS percent so SSR and hydration stringify the same float. */
@@ -541,7 +449,7 @@ export function positionOf(
   return ((date.getTime() - rangeStart.getTime()) / span) * 100;
 }
 
-export function spanPlacement(
+function spanPlacement(
   item: UnifiedTimelineItem,
   rangeStart: Date,
   rangeEnd: Date,

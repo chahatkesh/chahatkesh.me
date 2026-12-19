@@ -30,7 +30,7 @@ export const loginSchema = z.object({
 // Gallery
 // ---------------------------------------------------------------------------
 
-export const galleryAspectRatioSchema = z.enum([
+const galleryAspectRatioSchema = z.enum([
   "square",
   "portrait",
   "landscape",
@@ -217,7 +217,7 @@ const watchedMonthSchema = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Watched month must be YYYY-MM");
 
-export const watchMediaTypeSchema = z.enum(["movie", "tv"]);
+const watchMediaTypeSchema = z.enum(["movie", "tv"]);
 
 export const createWatchItemSchema = z.object({
   tmdbId: z.coerce.number().int().positive("TMDB id is required"),
@@ -397,17 +397,3 @@ export const updateGymProgressPhotoSchema = z.object({
   imageUrl: z.url("Invalid image URL").optional(),
   publicId: z.string().min(1, "Cloudinary public ID is required").optional(),
 });
-
-// ---------------------------------------------------------------------------
-// API response helpers
-// ---------------------------------------------------------------------------
-
-/** Standard success response */
-export function apiSuccess<T>(data: T, status = 200) {
-  return { body: { success: true as const, data }, status };
-}
-
-/** Standard error response */
-export function apiError(error: string, status = 400) {
-  return { body: { success: false as const, error }, status };
-}

@@ -79,8 +79,8 @@ Current motifs, in match order:
 ## Adding a motif
 
 1. Say, in one sentence, what the drawing is. That sentence becomes the comment above the case. If the sentence needs "and" more than once, the drawing is two ideas. Cut one.
-2. Add the name to `WRITING_COVER_MOTIFS`.
-3. Point it at a palette in `MOTIF_PALETTE`. Reuse one. Add a new palette only when every existing hue would sit next to a twin, and then add the same key to both `WRITING_COVER_PALETTES` and `WRITING_COVER_PALETTES_LIGHT`.
+2. Add the motif name as a key in `MOTIF_PALETTE`. Its keys define `WritingCoverMotif`.
+3. Point it at an existing palette for ink and accent. Add a new palette only when every existing hue would sit next to a twin, and then add the same key to both `WRITING_COVER_PALETTES` and `WRITING_COVER_PALETTES_LIGHT`.
 4. Add the keyword pattern above the fallback, and above any broader pattern it could lose to.
 5. Add a `case` in `motifMarkup`. For Life Notes, route it to `lifeNoteSketch` and draw there. Use the pen, one accent, and the three ink levels. Keep the drawing inside the safe region above.
 6. Look at it beside the existing covers, not on its own. A cover that looks fine alone can break the set by being busier, heavier, or a different kind of picture.
@@ -90,19 +90,19 @@ Current motifs, in match order:
 `generateWritingCoverSvg` handles the surface separately from the drawing. Keep texture and lighting out of individual motifs.
 
 - Life Notes uses the same warm ivory paper in light mode and matte charcoal paper in dark mode for every story. Short, irregular fibers and fine grain sit behind the ink. There is no sheen or accent glow.
-- Engineering and the Writing archive preview use the motif's background color, faint white sheen, soft accent glow, and light grain.
+- Engineering and the Writing archive preview use one cool plate in each theme, with the same light grain. Only the diagram changes from piece to piece.
 
-Pattern, gradient, and filter IDs go through `coverId`, which includes the theme and the slug, because both themes and several covers can sit on one page.
+Pattern and filter IDs go through `coverId`, which includes the theme and the slug, because both themes and several covers can sit on one page.
 
 ## Palettes
 
 A palette has three colors:
 
-- `bg` is the plate for Engineering and the archive. Life Notes uses its shared paper color instead.
+- `bg` is unused for the cover surface. Engineering uses `ENGINEERING_PLATE`. Life Notes uses its shared paper color.
 - `ink` is the line color.
 - `accent` is used once.
 
-The light palette is the same hue printed on paper: a warm background, dark ink, and a deeper accent so the mark still reads on a pale ground. Change a hue in both themes or the pair drifts apart.
+The light palette keeps the same hue for ink and accent so the mark still reads on a pale ground. Change a hue in both themes or the pair drifts apart.
 
 ## Check it
 

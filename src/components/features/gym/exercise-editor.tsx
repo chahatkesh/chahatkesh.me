@@ -30,7 +30,7 @@ const numberInputClassName =
   "h-9 border-border bg-card text-center text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 /** Compact “last time” label for chips and copy-last. */
-export function formatLastPerformed(
+function formatLastPerformed(
   entry: ExerciseHistoryEntry | undefined,
 ): string | null {
   if (!entry) return null;

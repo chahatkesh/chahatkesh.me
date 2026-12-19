@@ -6,7 +6,7 @@ import {
   isGymHabit,
 } from "~/lib/habits";
 
-export type AnalysisHabit = {
+type AnalysisHabit = {
   id: string;
   name: string;
   startedOn: string;
@@ -16,7 +16,7 @@ export type AnalysisHabit = {
   source?: string | null;
 };
 
-export type WorkoutDay = {
+type WorkoutDay = {
   date: Date | string;
   isRestDay?: boolean;
   groups?: unknown[];
@@ -54,7 +54,7 @@ function rangeOf(habit: AnalysisHabit) {
   return { ...habit, endedOn: habitEndedOn(habit) };
 }
 
-export function eachDay(from: string, to: string) {
+function eachDay(from: string, to: string) {
   const days: string[] = [];
   let cursor = toUtcDayStart(from);
   const end = toUtcDayStart(to);

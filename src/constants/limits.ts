@@ -40,9 +40,3 @@ export const TIMELINE_SCROLL_AMOUNT = 150;
 
 // GitHub calendar
 export const GITHUB_CALENDAR_FONT_SIZE = 12;
-
-// Image sizes
-export const EXPERIENCE_LOGO_SIZE = {
-  mobile: 60,
-  desktop: 72,
-} as const;

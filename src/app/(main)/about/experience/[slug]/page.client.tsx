@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { MotionDiv, PageHeader } from "~/components/shared";
+import { LinkPreviewImage, MotionDiv, PageHeader } from "~/components/shared";
 import {
   ExperienceCarousel,
   ExperienceDates,
@@ -10,7 +10,6 @@ import {
   type CarouselItem,
 } from "~/components/features/experience";
 import { TechStackBadges } from "~/components/features/project";
-import { LinkPreviewImage } from "~/components/features/link-preview-image";
 import { cn } from "~/lib/utils";
 import { typo } from "~/components/ui";
 import { type Experience } from "~/data/experience";

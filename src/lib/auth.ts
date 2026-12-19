@@ -11,7 +11,7 @@ const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const SESSION_EXPIRY = "30d" as const;
 const SLIDE_AFTER_SECONDS = 60 * 60 * 24; // re-issue after 1 day of use
 
-export type SessionPayload = {
+type SessionPayload = {
   userId: string;
   iat?: number;
   exp?: number;
@@ -38,9 +38,7 @@ export async function createSession(userId: string) {
   return token;
 }
 
-export async function verifySession(
-  token: string,
-): Promise<SessionPayload | null> {
+async function verifySession(token: string): Promise<SessionPayload | null> {
   try {
     const verified = await jwtVerify(token, getJwtSecret());
     const { userId, iat, exp } = verified.payload;

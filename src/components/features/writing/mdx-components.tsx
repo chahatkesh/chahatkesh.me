@@ -27,7 +27,7 @@ const calloutStyles: Record<
   },
 };
 
-export function Callout({
+function Callout({
   children,
   title,
   tone = "note",
@@ -51,7 +51,7 @@ export function Callout({
   );
 }
 
-export function Details({
+function Details({
   children,
   summary,
 }: {

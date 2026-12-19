@@ -1,8 +1,8 @@
 import {
   BookOpen,
   CalendarDays,
-  Dumbbell,
   LampCeiling,
+  LayoutDashboard,
   MapPin,
   Radio,
 } from "lucide-react";
@@ -94,10 +94,9 @@ const notes = [
     href: "/places",
   },
   {
-    icon: Dumbbell,
-    title: "Rest days count, too",
-    text: "Rest days get their own calendar color.",
-    href: "/about/gym",
+    icon: LayoutDashboard,
+    title: "A private admin panel",
+    text: "I upload photos, pin places, and log workouts.",
   },
 ];
 
@@ -147,10 +146,6 @@ export default function ColophonPage() {
           <h2 id="stack-heading" className={typo({ variant: "h2" })}>
             Built with
           </h2>
-          <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground">
-            I render pages on the server and use client components for things
-            you can interact with, like the palette above.
-          </p>
           <dl className="mt-2 divide-y divide-dashed divide-border">
             {stackGroups.map(([category, label]) => (
               <div key={category} className={stackRow}>

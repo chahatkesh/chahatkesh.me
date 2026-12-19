@@ -1,7 +1,7 @@
 import type { CloudinaryUploadWidgetResults } from "next-cloudinary";
 
 /** Normalized fields extracted from a successful Cloudinary upload. */
-export interface CloudinaryUploadResult {
+interface CloudinaryUploadResult {
   imageUrl: string;
   publicId: string;
   originalFilename?: string;

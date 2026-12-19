@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IAdmin {
+interface IAdmin {
   username: string;
   password: string;
   createdAt: Date;

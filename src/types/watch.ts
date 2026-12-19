@@ -40,11 +40,6 @@ export interface WatchListApiResponse {
   data: WatchItem[];
 }
 
-export interface WatchItemApiResponse {
-  success: boolean;
-  data: WatchItem;
-}
-
 export interface WatchSearchApiResponse {
   success: boolean;
   data: WatchSearchResult[];

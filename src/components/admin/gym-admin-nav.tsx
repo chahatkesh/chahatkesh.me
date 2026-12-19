@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "~/lib/utils";
 
-export type GymAdminSection = "log" | "photos" | "wallpaper" | "exercises";
+type GymAdminSection = "log" | "photos" | "wallpaper" | "exercises";
 
 const ITEMS: Array<{
   id: GymAdminSection;

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface ISharedFile extends mongoose.Document {
+interface ISharedFile extends mongoose.Document {
   fileName: string;
   fileUrl: string;
   publicId: string;

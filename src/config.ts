@@ -1,6 +1,6 @@
 import { type ConfigProps } from "./types/config";
 
-export const config = {
+const config = {
   appName: "Chahat Kesharwani",
   appDesignation: "Engineer · Builder · Explorer",
   appDescription: `I'm Chahat, an engineering student at NIT Jalandhar looking for a software engineering role. I build AI-powered products, care deeply about architecture and craft, and co-founded Layr — the product was strong, and that chapter has ended.`,

@@ -907,30 +907,6 @@ export const monthlyChangelog: MonthlyChangelog[] = [
   },
 ];
 
-export const changelogStats = monthlyChangelog.reduce(
-  (acc, month) => {
-    acc.totalMonths += 1;
-    acc.totalChanges += month.changes.length;
-    acc.totalCommits += month.stats.commits;
-
-    for (const change of month.changes) {
-      acc.typeCounts[change.type] += 1;
-    }
-
-    return acc;
-  },
-  {
-    totalMonths: 0,
-    totalChanges: 0,
-    totalCommits: 0,
-    typeCounts: {
-      added: 0,
-      improved: 0,
-      fixed: 0,
-    },
-  },
-);
-
 /** Find a single month's changelog by its ISO month slug (e.g. "2026-06"). */
 export function getChangelogEntry(month: string): MonthlyChangelog | undefined {
   return monthlyChangelog.find((entry) => entry.month === month);

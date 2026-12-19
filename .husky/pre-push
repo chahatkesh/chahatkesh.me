@@ -3,14 +3,8 @@
 
 echo "Running pre-push checks..."
 
-# Update codebase metrics and tech versions
-echo "📊 Updating codebase metrics..."
-npm run update-metrics || {
-  echo "⚠️  Failed to update metrics, continuing anyway..."
-}
-
 echo "📦 Updating tech versions..."
-npm run update-tech-versions || {
+pnpm run update-tech-versions || {
   echo "⚠️  Failed to update tech versions, continuing anyway..."
 }
 
@@ -19,7 +13,7 @@ pnpm prettier --write src/data/site.tsx --log-level silent 2>/dev/null || true
 
 # Check if there are uncommitted changes from updates
 if ! git diff --quiet src/data/site.tsx; then
-  echo "⚠️  Metrics or versions were updated in src/data/site.tsx"
+  echo "⚠️  Tech versions were updated in src/data/site.tsx"
   echo "   Please review, commit the changes, and push again."
   exit 1
 fi

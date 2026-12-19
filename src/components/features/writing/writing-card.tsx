@@ -5,7 +5,7 @@ import { formatDate } from "~/lib/date-utils";
 import { WRITING_CATEGORY_LABELS, type WritingEntry } from "~/lib/writing";
 import { WritingCover } from "./writing-cover";
 
-export type WritingCardEntry = Pick<
+type WritingCardEntry = Pick<
   WritingEntry,
   "slug" | "title" | "category" | "date" | "readingTime"
 >;

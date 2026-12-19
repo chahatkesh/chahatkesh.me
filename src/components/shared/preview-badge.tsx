@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import { FaXTwitter } from "react-icons/fa6";
-import { ImagePreview } from "~/components/sections/image-preview";
+import { ImagePreview } from "./image-preview";
 
 export const badgeClass =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-[0.88em] font-medium leading-none text-foreground focus-visible:outline-ring";
