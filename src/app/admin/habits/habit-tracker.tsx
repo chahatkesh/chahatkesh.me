@@ -34,7 +34,6 @@ function HabitRow({
     "group relative flex min-h-14 items-center gap-3 rounded-lg border px-4 py-3 text-[15px] transition-colors",
     done ? "border-brand/20 bg-brand/5" : "border-border",
     onToggle &&
-      !habit.fromGym &&
       "cursor-pointer hover:border-brand/60 active:bg-brand/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
   );
   const name = (
@@ -63,11 +62,13 @@ function HabitRow({
     <label className={row}>
       <input
         type="checkbox"
-        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
         checked={done}
         disabled={habit.fromGym}
-        title={habit.fromGym ? "Updated from your workout log" : undefined}
-        onChange={(event) => onToggle(event.target.checked)}
+        onChange={(event) => {
+          if (habit.fromGym) return;
+          onToggle(event.target.checked);
+        }}
       />
       <span
         className={cn(
@@ -75,7 +76,7 @@ function HabitRow({
           done
             ? "border-brand bg-brand text-brand-foreground"
             : "border-muted-foreground/60 text-transparent",
-          !habit.fromGym && "group-hover:border-brand",
+          "group-hover:border-brand",
         )}
       >
         <Check className="size-4" strokeWidth={3} />

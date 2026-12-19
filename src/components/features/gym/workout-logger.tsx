@@ -773,7 +773,7 @@ export function WorkoutLogger({
 
         <div className="ml-auto flex items-center gap-1.5">
           {existingSession && formOpen ? (
-            <span className="text-[11px] text-ring">Editing</span>
+            <span className="text-[11px] text-muted-foreground">Editing</span>
           ) : null}
           {formOpen && hasChanges ? (
             <span className="text-[11px] text-amber-500">Unsaved</span>
@@ -782,7 +782,7 @@ export function WorkoutLogger({
       </div>
 
       {successMessage ? (
-        <p role="status" className="mt-3 text-xs text-ring">
+        <p role="status" className="mt-3 text-xs text-muted-foreground">
           {successMessage}
         </p>
       ) : null}
@@ -797,7 +797,7 @@ export function WorkoutLogger({
           No session this day.
         </p>
       ) : (
-        <div className="mt-5 space-y-5 pb-20 lg:pb-0">
+        <div className="mt-5 space-y-5 pb-28 lg:pb-0">
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
@@ -812,14 +812,6 @@ export function WorkoutLogger({
               />
             </div>
 
-            <DurationField
-              value={draft.durationMin}
-              disabled={isSaving}
-              onChange={(durationMin) =>
-                setDraft((current) => ({ ...current, durationMin }))
-              }
-            />
-
             <ExerciseEditor
               groups={draft.groups}
               catalog={catalog}
@@ -831,6 +823,14 @@ export function WorkoutLogger({
               onRemove={removeExercise}
               onMove={moveExercise}
               onApplyLast={applyLast}
+            />
+
+            <DurationField
+              value={draft.durationMin}
+              disabled={isSaving}
+              onChange={(durationMin) =>
+                setDraft((current) => ({ ...current, durationMin }))
+              }
             />
           </div>
 
@@ -944,7 +944,7 @@ function DurationField({
             className={cn(
               "el-focus-styles h-8 shrink-0 rounded-md border px-2.5 text-xs tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-60",
               value === String(minutes)
-                ? "border-ring/50 bg-ring/15 text-ring"
+                ? "border-foreground/25 bg-muted text-foreground"
                 : "border-border bg-muted/20 text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground",
             )}
           >
@@ -1007,7 +1007,7 @@ function LoggedSessionSummary({
   const volume = sessionVolume(session.exercises ?? []);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ring/25 bg-ring/5 px-3.5 py-3">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-3">
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap gap-1">
           {session.groups.map((group) => (

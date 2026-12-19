@@ -2,7 +2,11 @@ import { type NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import dbConnect from "~/lib/mongodb";
 import Admin from "~/models/admin";
-import { createSession, setSessionCookie } from "~/lib/auth";
+import {
+  createSession,
+  isNativeAdminClient,
+  setSessionCookie,
+} from "~/lib/auth";
 import { loginSchema } from "~/lib/validations";
 
 // POST - Login
@@ -48,11 +52,13 @@ export async function POST(request: NextRequest) {
     // Create session token
     const token = await createSession(admin._id.toString());
     const cookie = setSessionCookie(token);
+    const native = await isNativeAdminClient();
 
-    // Set cookie and return success
+    // Website clients only get the cookie. Native clients also get the JWT.
     const response = NextResponse.json({
       success: true,
       message: "Login successful",
+      ...(native ? { token } : {}),
     });
 
     response.cookies.set(cookie);

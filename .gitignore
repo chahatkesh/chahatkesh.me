@@ -37,4 +37,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# iOS / Xcode
+ios/DerivedData/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/**/.build/
+ios/**/build/
+
 .env

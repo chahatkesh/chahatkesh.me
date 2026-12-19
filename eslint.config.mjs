@@ -11,7 +11,7 @@ const __dirname = dirname(__filename);
 
 export default [
   {
-    ignores: [".next/**", "node_modules/**", "scripts/**"],
+    ignores: [".next/**", "node_modules/**", "scripts/**", "ios/**"],
   },
   {
     files: ["**/*.{js,jsx,ts,tsx}"],

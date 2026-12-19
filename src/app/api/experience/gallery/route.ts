@@ -7,6 +7,10 @@ import {
   revalidateExperienceGalleryCache,
 } from "~/lib/revalidate";
 import { createExperienceGalleryImageSchema } from "~/lib/validations";
+import {
+  experienceGalleryLookupSlugs,
+  resolveExperienceGallerySlug,
+} from "~/lib/experience-gallery-slug";
 
 export const revalidate = 60;
 
@@ -25,7 +29,7 @@ export async function GET(request: NextRequest) {
     await dbConnect();
 
     const images = await ExperienceGalleryImage.find({
-      experienceSlug: slug,
+      experienceSlug: { $in: experienceGalleryLookupSlugs(slug) },
     })
       .sort({ order: 1, createdAt: 1 })
       .lean();
@@ -71,13 +75,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const experienceSlug =
+      resolveExperienceGallerySlug(parsed.data.experienceSlug) ??
+      parsed.data.experienceSlug;
+
     // Place the new image at the end of the existing order
     const count = await ExperienceGalleryImage.countDocuments({
-      experienceSlug: parsed.data.experienceSlug,
+      experienceSlug,
     });
 
     const newImage = await ExperienceGalleryImage.create({
       ...parsed.data,
+      experienceSlug,
       order: count,
     });
 
