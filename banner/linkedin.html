@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LinkedIn banner</title>
+    <style>
+      @font-face {
+        font-family: "League Spartan";
+        src: url("fonts/league-spartan.woff2") format("woff2");
+        font-weight: 500 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* LinkedIn personal cover: 1584 × 396. */
+      html,
+      body {
+        width: 1584px;
+        height: 396px;
+        overflow: hidden;
+        background: #000;
+        color: hsl(0 0% 98%);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .sky {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(#060606, #101010);
+        -webkit-mask-image: linear-gradient(#000 0% 42%, transparent 90%);
+        mask-image: linear-gradient(#000 0% 42%, transparent 90%);
+      }
+
+      .sky::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("stars.svg") repeat;
+        background-size: 520px 218px;
+      }
+
+      .moon {
+        position: absolute;
+        top: 36px;
+        left: 108px;
+        width: 64px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse at 32% 32%, #dddcd7 0 13%, transparent 15%),
+          radial-gradient(circle at 48% 72%, #deddd8 0 8%, transparent 10%),
+          radial-gradient(circle at 64% 53%, #e4e3df 0 15%, transparent 17%),
+          #f5f4ee;
+        box-shadow:
+          inset -6px 0 2px #494949,
+          0 0 44px 12px #fff2;
+      }
+
+      /* Sits right of center so the profile photo on the lower left does not cover the line. */
+      .copy {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transform: translate(220px, -2px);
+      }
+
+      .line {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        font-family: "League Spartan", sans-serif;
+        font-weight: 600;
+        font-size: 48px;
+        letter-spacing: -0.025em;
+        line-height: 1;
+        white-space: nowrap;
+        color: hsl(0 0% 98%);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 14px 14px 4px;
+        border-radius: 9px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1;
+      }
+
+      .badge.gold {
+        background: rgb(250 204 21 / 0.28);
+      }
+
+      .badge.violet {
+        background: rgb(139 92 246 / 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="line"><span class="badge gold">Curious</span> by nature.</p>
+      <p class="line"><span class="badge violet">Building</span> along the way.</p>
+    </div>
+  </body>
+</html>

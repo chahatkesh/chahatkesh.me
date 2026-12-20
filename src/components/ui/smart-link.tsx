@@ -1,8 +1,4 @@
-import React, {
-  type AnchorHTMLAttributes,
-  type ReactNode,
-  forwardRef,
-} from "react";
+import { type AnchorHTMLAttributes, type ReactNode, forwardRef } from "react";
 import Link from "next/link";
 import { type ClassValue } from "clsx";
 import { cn } from "~/lib/utils";

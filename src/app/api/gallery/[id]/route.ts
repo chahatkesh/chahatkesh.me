@@ -13,7 +13,7 @@ type Params = {
 };
 
 // GET - Fetch single gallery image (public)
-export async function GET(request: NextRequest, { params }: Params) {
+export async function GET(_request: NextRequest, { params }: Params) {
   try {
     await dbConnect();
     const { id } = await params;
@@ -90,7 +90,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 }
 
 // DELETE - Delete gallery image (protected)
-export async function DELETE(request: NextRequest, { params }: Params) {
+export async function DELETE(_request: NextRequest, { params }: Params) {
   const auth = await requireAuth();
   if (!auth.authenticated) return auth.response;
 

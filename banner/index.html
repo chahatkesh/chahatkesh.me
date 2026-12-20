@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Twitter banner</title>
+    <style>
+      @font-face {
+        font-family: "League Spartan";
+        src: url("fonts/league-spartan.woff2") format("woff2");
+        font-weight: 500 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1500px;
+        height: 500px;
+        overflow: hidden;
+        background: #000;
+        color: hsl(0 0% 98%);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Dark header sky, stretched to the banner: #060606 → #101010, then masked into the page black. */
+      .sky {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(#060606, #101010);
+        -webkit-mask-image: linear-gradient(#000 0% 46%, transparent 88%);
+        mask-image: linear-gradient(#000 0% 46%, transparent 88%);
+      }
+
+      .sky::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("stars.svg") repeat;
+        background-size: 520px 218px;
+      }
+
+      /* Same cratered moon as header-sky::after, enlarged so it still reads at banner size. */
+      .moon {
+        position: absolute;
+        top: 52px;
+        left: 156px;
+        width: 80px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse at 32% 32%, #dddcd7 0 13%, transparent 15%),
+          radial-gradient(circle at 48% 72%, #deddd8 0 8%, transparent 10%),
+          radial-gradient(circle at 64% 53%, #e4e3df 0 15%, transparent 17%),
+          #f5f4ee;
+        box-shadow:
+          inset -8px 0 2px #494949,
+          0 0 56px 14px #fff2;
+      }
+
+      .copy {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transform: translateY(-10px);
+      }
+
+      .line {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        font-family: "League Spartan", sans-serif;
+        font-weight: 600;
+        font-size: 56px;
+        letter-spacing: -0.025em;
+        line-height: 1;
+        white-space: nowrap;
+        color: hsl(0 0% 98%);
+      }
+
+      /* Hero preview-badge, scaled up: rounded-md, tight padding, tinted wash, foreground text. */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 16px 16px 4px;
+        border-radius: 10px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1;
+      }
+
+      /* Hero tints: résumé is yellow-400/25, hackathons are violet-500/15.
+         Violet is lifted so the chip still reads after Twitter compresses the black sky. */
+      .badge.gold {
+        background: rgb(250 204 21 / 0.28);
+      }
+
+      .badge.violet {
+        background: rgb(139 92 246 / 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="line"><span class="badge gold">Curious</span> by nature.</p>
+      <p class="line"><span class="badge violet">Building</span> along the way.</p>
+    </div>
+  </body>
+</html>

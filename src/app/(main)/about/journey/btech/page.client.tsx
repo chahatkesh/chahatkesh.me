@@ -53,7 +53,7 @@ const BtechCoursesClient = () => {
           { name: "Journey", url: "/about/journey" },
           { name: "BTech Courses", url: "/about/journey/btech" },
         ]}
-        title="Four Years at NIT"
+        title="Four Years in College"
         subtitle="Every course I took, mapped semester by semester."
       />
 

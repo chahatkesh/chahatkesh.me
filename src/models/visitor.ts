@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IVisitor {
+interface IVisitor {
   count: number;
   lastUpdated: Date;
 }

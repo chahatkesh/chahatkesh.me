@@ -1,10 +1,12 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
+  Clapperboard,
   Dumbbell,
   File,
   FileText,
@@ -18,6 +20,8 @@ import { Button, Input, Label } from "~/components/ui";
 import { MotionDiv, PageLoader } from "~/components/shared";
 import { AdminDashboardCard } from "~/components/admin";
 import { isSafeAdminReturnPath } from "~/lib/admin-path";
+
+const DailyCard = dynamic(() => import("./daily-card"));
 
 const DASHBOARD_LINKS: Array<{
   href: string;
@@ -36,6 +40,12 @@ const DASHBOARD_LINKS: Array<{
     title: "Places",
     description: "Pin visited locations on the places map",
     icon: MapPinned,
+  },
+  {
+    href: "/admin/watch",
+    title: "Watch",
+    description: "Search TMDB and log movies or series you watched",
+    icon: Clapperboard,
   },
   {
     href: "/admin/gym",
@@ -340,6 +350,7 @@ function AdminPageInner() {
         transition={{ duration: 0.35 }}
       >
         <div className="grid gap-3 sm:grid-cols-2">
+          <DailyCard />
           {DASHBOARD_LINKS.map((item) => {
             const Icon = item.icon;
             return (

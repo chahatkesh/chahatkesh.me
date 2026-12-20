@@ -93,7 +93,7 @@ const MobileNav = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex flex-col bg-background"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
@@ -116,7 +116,7 @@ const MobileNav = ({
           {/* Nav links — vertically centered */}
           <nav
             aria-label="Mobile navigation"
-            className="flex flex-1 flex-col justify-center px-6"
+            className="flex flex-1 shrink-0 flex-col justify-center px-6"
           >
             <ol role="list" className="space-y-0">
               {items.map((item, index) => {

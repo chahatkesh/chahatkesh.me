@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  LLM_MARKDOWN_HEADERS,
   getWritingEntries,
   getWritingEntry,
+  llmMarkdownHeaders,
 } from "~/lib/writing";
 
 export const dynamic = "force-static";
@@ -26,5 +26,10 @@ export async function GET(
     });
   }
 
-  return new NextResponse(entry.markdown, { headers: LLM_MARKDOWN_HEADERS });
+  return new NextResponse(entry.markdown, {
+    headers: llmMarkdownHeaders({
+      canonicalPath: `/about/writing/${entry.slug}`,
+      index: false,
+    }),
+  });
 }

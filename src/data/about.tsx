@@ -1,73 +1,56 @@
 import { type ReactNode } from "react";
+import { type StaticImageData } from "next/image";
 import {
   FaLaptop,
   FaHeadphones,
   FaMobileAlt,
   FaPenFancy,
 } from "react-icons/fa";
-
-// ── Current Projects / Work ───────────────────────────────────────
-export interface CurrentProject {
-  title: string;
-  description: string;
-  url: string;
-  showInAbout: boolean;
-}
-
-export const currentProjects: CurrentProject[] = [
-  {
-    title: "Layr",
-    description:
-      "Co-founding Layr, the AI product decision layer for founders, product managers, and engineering leaders. It connects Slack, Jira, Linear, customer calls, support tickets, and product docs, then turns scattered signals into evidence-backed priorities, specs, and task drafts.",
-    url: "https://uselayr.com/",
-    showInAbout: true,
-  },
-  {
-    title: "Ninja at Zenbase",
-    description:
-      "Building the frontend for Ninja, an AI platform for real estate agents. The system handles autonomous lead outreach, real-time conversation management, voice calls, WhatsApp follow-ups, and appointment scheduling. Production-grade architecture, fast iteration, and a lot of fun engineering problems.",
-    url: "https://silentninja.tech/",
-    showInAbout: false,
-  },
-];
+import gymPhoto from "~/assets/images/hobby/gym.jpg";
+import travellingPhoto from "~/assets/images/hobby/travelling.jpg";
 
 // ── Hobbies ───────────────────────────────────────────────────────
-export interface Hobby {
-  illustration: "notebook" | "barbell" | "curve" | "plane";
-  title: string;
+export type Hobby = {
+  caption: string;
   label: string;
   href: string;
-}
+} & (
+  | { illustration: "barbell" | "plane"; image: StaticImageData }
+  | { illustration: "notebook" | "film"; image?: never }
+);
 
 export const hobbies: Hobby[] = [
   {
-    illustration: "notebook",
-    title: "Writing",
-    label: "Essays & notes",
-    href: "/about/writing",
+    illustration: "plane",
+    caption: "Paragliding over Bir Billing on a December trip to Himachal.",
+    label: "Explore places",
+    href: "/places",
+    image: travellingPhoto,
   },
   {
     illustration: "barbell",
-    title: "Gym",
-    label: "Training logs",
+    caption: "I turned a year of training into a lock-screen wallpaper.",
+    label: "Training log",
     href: "/about/gym",
+    image: gymPhoto,
   },
   {
-    illustration: "curve",
-    title: "Designing",
-    label: "Visual craft",
-    href: "/about/designing",
+    illustration: "notebook",
+    caption:
+      "Sometimes I write to explain things. Sometimes I write to myself.",
+    label: "Read my writing",
+    href: "/about/writing",
   },
   {
-    illustration: "plane",
-    title: "Travelling",
-    label: "Places I've been",
-    href: "/places",
+    illustration: "film",
+    caption: "Movies and series, logged month by month.",
+    label: "See what I watched",
+    href: "/about/watch",
   },
 ];
 
 // ── Desk / Workspace Setup ────────────────────────────────────────
-export interface DeskItem {
+interface DeskItem {
   name: string;
   icon: ReactNode;
 }
@@ -92,7 +75,7 @@ export const deskSetup: DeskItem[] = [
 ];
 
 // ── Portfolio Evolution ───────────────────────────────────────────
-export interface PortfolioVersion {
+interface PortfolioVersion {
   version: string;
   label: string;
   url?: string;

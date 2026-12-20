@@ -16,13 +16,6 @@ const TECH_TO_PACKAGE_MAP = {
   "Next.js": "next",
   React: "react",
   TypeScript: "typescript",
-  "Tailwind CSS": "tailwindcss",
-  "Framer Motion": "framer-motion",
-  "Radix UI": "@radix-ui/react-dialog", // Use any radix package as reference
-  MongoDB: "mongoose", // Using mongoose package for MongoDB version
-  "React Query": "@tanstack/react-query",
-  Cloudinary: "cloudinary",
-  Zod: "zod",
 };
 
 /**
@@ -40,32 +33,7 @@ function cleanVersion(versionString) {
 function formatVersion(version, techName) {
   if (!version) return null;
 
-  const parts = version.split(".");
-
-  // Special cases for cleaner display
-  switch (techName) {
-    case "React":
-    case "Framer Motion":
-    case "React Query":
-    case "Zod":
-      // Show only major version
-      return parts[0];
-
-    case "Next.js":
-    case "TypeScript":
-    case "Tailwind CSS":
-    case "MongoDB":
-    case "Cloudinary":
-      // Show major.minor
-      return parts.slice(0, 2).join(".");
-
-    case "Radix UI":
-      // Show major.x format
-      return `${parts[0]}.x`;
-
-    default:
-      return version;
-  }
+  return version.split(".").slice(0, techName === "React" ? 1 : 2).join(".");
 }
 
 /**

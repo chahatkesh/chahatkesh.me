@@ -18,8 +18,3 @@ export interface PlaceListApiResponse {
   success: boolean;
   data: VisitedPlace[];
 }
-
-export interface PlaceItemApiResponse {
-  success: boolean;
-  data: VisitedPlace;
-}

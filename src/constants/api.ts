@@ -19,6 +19,9 @@ export const API_ROUTES = {
   PLACES: "/api/places",
   PLACE_BY_ID: (id: string) => `/api/places/${encodeURIComponent(id)}`,
   PLACE_REVERSE_GEOCODE: "/api/places/reverse-geocode",
+  WATCH: "/api/watch",
+  WATCH_BY_ID: (id: string) => `/api/watch/${encodeURIComponent(id)}`,
+  WATCH_SEARCH: "/api/watch/search",
   GYM: "/api/gym",
   GYM_BY_ID: (id: string) => `/api/gym/${encodeURIComponent(id)}`,
   GYM_SUMMARY: "/api/gym/summary",
@@ -30,6 +33,13 @@ export const API_ROUTES = {
   GYM_PHOTO_BY_ID: (id: string) => `/api/gym/photos/${encodeURIComponent(id)}`,
   WALLPAPER: "/api/wallpaper",
   AUTH_LOGIN: "/api/auth/login",
+  AUTH_SESSION: "/api/auth/session",
+  AUTH_LOGOUT: "/api/auth/logout",
+  HABITS: "/api/habits",
+  HABIT_BY_ID: (id: string) => `/api/habits/${encodeURIComponent(id)}`,
+  HABIT_CHECK: (id: string) => `/api/habits/${encodeURIComponent(id)}/check`,
+  UPLOADS_SIGN: "/api/uploads/sign",
+  EXPERIENCE: "/api/experience",
   /** Returns the URL for fetching experience gallery images by slug */
   EXPERIENCE_GALLERY: (slug: string) =>
     `/api/experience/gallery?slug=${encodeURIComponent(slug)}`,

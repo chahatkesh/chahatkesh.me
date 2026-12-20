@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { trackPageView } from "~/components/analytics";
 
-export function usePageTracking() {
+function usePageTracking() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 

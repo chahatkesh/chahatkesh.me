@@ -6,9 +6,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Gallery",
-    subtitle: "Moments that mattered",
-    description:
-      "Trips, meet-ups, hackathons, and places — captured as they happened.",
-    badge: "Gallery",
+    line: "Captured as they happened.",
+    facts: ["Trips", "Meet-ups", "Hackathons", "Places"],
   });
 }

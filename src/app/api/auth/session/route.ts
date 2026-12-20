@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getSession } from "~/lib/auth";
+import { getSessionState } from "~/lib/auth";
 
 // GET - Check session status
 export async function GET() {
   try {
-    const session = await getSession({ refresh: true });
+    const state = await getSessionState({ refresh: true });
 
-    if (!session) {
+    if (!state) {
       return NextResponse.json(
         { success: false, authenticated: false, code: "UNAUTHENTICATED" },
         { status: 401 },
@@ -16,6 +16,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       authenticated: true,
+      ...(state.source === "bearer" ? { token: state.token } : {}),
     });
   } catch (error) {
     console.error("Session check error:", error);

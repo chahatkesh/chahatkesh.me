@@ -39,3 +39,8 @@ export function revalidateGymCache() {
   revalidatePath("/api/wallpaper");
   revalidatePath("/about/gym");
 }
+
+export function revalidateWatchCache() {
+  revalidatePath("/api/watch");
+  revalidatePath("/about/watch");
+}

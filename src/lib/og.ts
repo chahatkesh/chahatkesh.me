@@ -95,7 +95,7 @@ function extractMetaContent(html: string, key: string): string | null {
  * Fetches a page and returns the absolute URL of its best preview image
  * (`og:image`, falling back to `twitter:image`), or `null` if none is found.
  */
-export async function getOgImageUrl(pageUrl: string): Promise<string | null> {
+async function getOgImageUrl(pageUrl: string): Promise<string | null> {
   try {
     const response = await fetch(pageUrl, {
       headers: {

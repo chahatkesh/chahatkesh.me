@@ -88,29 +88,14 @@ export function diffInDays(from: Date, to: Date): number {
 }
 
 /** Monday of the calendar week that contains `date` (local time). */
-export function startOfWeek(date: Date): Date {
+function startOfWeek(date: Date): Date {
   const day = date.getDay(); // 0 Sun … 6 Sat
   const offset = day === 0 ? -6 : 1 - day;
   return addDays(date, offset);
 }
 
-/** Short range label for a Mon–Sun week, e.g. "Mar 3–9". */
-export function formatWeekRange(startIso: string, endIso: string): string {
-  const start = parseGymDate(startIso);
-  const end = parseGymDate(endIso);
-  const sameMonth = start.getMonth() === end.getMonth();
-  const startLabel = start.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  const endLabel = sameMonth
-    ? String(end.getDate())
-    : end.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return `${startLabel}–${endLabel}`;
-}
-
 /** Total kilograms moved by one exercise. Cardio contributes no volume. */
-export function exerciseVolume(exercise: VolumeExercise): number {
+function exerciseVolume(exercise: VolumeExercise): number {
   if (exercise.group === "cardio") return 0;
 
   if (exercise.setDetails?.length) {
@@ -185,7 +170,7 @@ function computeStreaks(sortedDates: string[]): {
  * Builds the last `weekCount` Mon–Sun weeks ending at the current calendar week.
  * Future days inside the current week are ignored so progress stays honest mid-week.
  */
-export function buildWeekHistory(
+function buildWeekHistory(
   days: GymDaySummary[],
   weekCount = GYM_WEEK_HISTORY,
 ): GymWeekSummary[] {

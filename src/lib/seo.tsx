@@ -13,9 +13,9 @@ export const getSEOTags = ({
 }: Metadata & {
   canonicalUrlRelative?: string;
   markdownUrlRelative?: string;
-  extraTags?: Record<string, unknown>;
+  extraTags?: Metadata["other"];
   noIndex?: boolean;
-} = {}) => {
+} = {}): Metadata => {
   const finalTitle = title
     ? `${title} | ${config.appName}`
     : config.seo.defaultTitle;
@@ -24,7 +24,13 @@ export const getSEOTags = ({
   const finalKeywords = keywords || config.seo.defaultKeywords;
   const canonicalUrl = canonicalUrlRelative
     ? `https://${config.domainName}${canonicalUrlRelative}`
-    : `https://${config.domainName}/`;
+    : `https://${config.domainName}`;
+  const openGraphTags = buildOpenGraph(
+    openGraph,
+    finalTitle,
+    finalDescription,
+    canonicalUrl,
+  );
 
   return {
     title: finalTitle,
@@ -62,29 +68,32 @@ export const getSEOTags = ({
       },
     }),
 
-    ...(noIndex && {
-      robots: {
-        index: false,
-        follow: false,
-        nocache: true,
-        googleBot: {
+    robots: noIndex
+      ? {
           index: false,
           follow: false,
+          nocache: true,
+          googleBot: {
+            index: false,
+            follow: false,
+          },
+        }
+      : {
+          index: true,
+          follow: true,
+          "max-image-preview": "large" as const,
+          "max-snippet": -1,
+          "max-video-preview": -1,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large" as const,
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
         },
-      },
-    }),
 
-    openGraph: {
-      title: openGraph?.title || finalTitle,
-      description: openGraph?.description || finalDescription,
-      url: canonicalUrl,
-      siteName: config.seo.siteName,
-      locale: config.seo.locale,
-      type: "website",
-      // Images are automatically handled by opengraph-image.tsx in each route
-      // Only include images if explicitly passed in openGraph config
-      ...(openGraph?.images && { images: openGraph.images }),
-    },
+    openGraph: openGraphTags,
 
     twitter: {
       title: openGraph?.title || finalTitle,
@@ -97,30 +106,69 @@ export const getSEOTags = ({
       ...(openGraph?.images && { images: openGraph.images }),
     },
 
-    // Additional meta tags for better social media support and SEO
-    other: {
-      // WhatsApp and Telegram
-      "og:image:width": "1200",
-      "og:image:height": "630",
-      "twitter:image:width": "1200",
-      "twitter:image:height": "630",
-
-      // LinkedIn
-      "article:author": config.appName,
-
-      // General social media
-      "og:updated_time": new Date().toISOString(),
-
-      // NOTE: the viewport tag is owned by the `viewport` export in the root
-      // layout (Next.js metadata API). Do not emit it here or pages ship two
-      // conflicting <meta name="viewport"> tags.
-      ...extraTags,
-    },
+    // Image size comes from each route's opengraph-image `size` (or an
+    // explicit image). A hardcoded 1200×630 here disagrees with video
+    // thumbnails. `og:updated_time` used to be "now" on every build, which
+    // told crawlers every page had just changed.
+    // Viewport stays on the root layout export so pages don't ship two tags.
+    ...(extraTags ? { other: extraTags } : {}),
   };
 };
 
-export const renderSchemaTags = () => {
-  const currentDate = new Date().toISOString();
+function buildOpenGraph(
+  openGraph: Metadata["openGraph"],
+  title: string,
+  description: string,
+  canonicalUrl: string,
+) {
+  const shared = {
+    title: openGraph?.title || title,
+    description: openGraph?.description || description,
+    url: canonicalUrl,
+    siteName: config.seo.siteName,
+    locale: config.seo.locale,
+    ...(openGraph?.images ? { images: openGraph.images } : {}),
+  };
+
+  if (openGraph && "type" in openGraph && openGraph.type === "article") {
+    return {
+      ...shared,
+      type: "article" as const,
+      publishedTime: openGraph.publishedTime,
+      modifiedTime: openGraph.modifiedTime,
+      expirationTime: openGraph.expirationTime,
+      authors: openGraph.authors,
+      section: openGraph.section,
+      tags: openGraph.tags,
+    };
+  }
+
+  if (openGraph && "type" in openGraph && openGraph.type === "profile") {
+    return {
+      ...shared,
+      type: "profile" as const,
+      firstName: openGraph.firstName,
+      lastName: openGraph.lastName,
+      username: openGraph.username,
+    };
+  }
+
+  if (openGraph && "type" in openGraph && openGraph.type === "video.other") {
+    return {
+      ...shared,
+      type: "video.other" as const,
+    };
+  }
+
+  return {
+    ...shared,
+    type: "website" as const,
+  };
+}
+
+export const renderSchemaTags = (dateModified: string) => {
+  const origin = `https://${config.domainName}`;
+  const personId = `${origin}/#person`;
 
   return (
     <script
@@ -128,73 +176,82 @@ export const renderSchemaTags = () => {
       dangerouslySetInnerHTML={{
         __html: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "ProfilePage",
-          name: config.appName,
-          description: config.seo.defaultDescription,
-          image: `https://${config.domainName}/logo.png`,
-          url: `https://${config.domainName}/`,
-
-          dateCreated: config.seo.siteCreationDate,
-          dateModified: currentDate,
-
-          mainEntity: {
-            "@type": "Person",
-            name: config.appName,
-            alternateName: "chahatkesh",
-            jobTitle: config.appDesignation,
-            description: config.seo.defaultDescription,
-            url: `https://${config.domainName}/`,
-            sameAs: [
-              config.social.github,
-              config.social.linkedin,
-              config.social.twitter,
-              config.social.instagram,
-              config.social.youtube,
-            ],
-            image: `https://${config.domainName}/chahat.jpg`,
-            email: config.social.email,
-            telephone: config.social.phone,
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "IN",
-              addressRegion: "India",
+          "@graph": [
+            {
+              "@type": "ProfilePage",
+              "@id": `${origin}/#profile`,
+              name: config.appName,
+              description: config.seo.defaultDescription,
+              url: origin,
+              inLanguage: config.seo.language,
+              dateCreated: config.seo.siteCreationDate,
+              dateModified,
+              mainEntity: { "@id": personId },
+              isPartOf: { "@id": `${origin}/#website` },
             },
-            nationality: {
-              "@type": "Country",
-              name: "India",
-            },
-            knowsAbout: [
-              "Web Development",
-              "Full Stack Development",
-              "Frontend Development",
-              "Backend Development",
-              "UI/UX Design",
-              "Product Design",
-              "Software Engineering",
-              "React",
-              "Next.js",
-              "TypeScript",
-              "JavaScript",
-              "Node.js",
-              "MongoDB",
-              "Tailwind CSS",
-              "API Development",
-              "Responsive Web Design",
-              "Software Architecture",
-            ],
-            hasOccupation: {
-              "@type": "Occupation",
-              name: "Full Stack Developer",
-              occupationLocation: {
+            {
+              "@type": "Person",
+              "@id": personId,
+              name: config.appName,
+              alternateName: "chahatkesh",
+              givenName: "Chahat",
+              familyName: "Kesharwani",
+              jobTitle: config.appDesignation,
+              description: config.seo.defaultDescription,
+              url: origin,
+              sameAs: [
+                config.social.github,
+                config.social.linkedin,
+                config.social.twitter,
+                config.social.instagram,
+                config.social.youtube,
+              ],
+              image: `${origin}/chahat.jpg`,
+              email: config.social.email,
+              telephone: config.social.phone,
+              address: {
+                "@type": "PostalAddress",
+                addressCountry: "IN",
+              },
+              nationality: {
                 "@type": "Country",
                 name: "India",
               },
-              skills:
-                "React, Next.js, TypeScript, Node.js, MongoDB, UI/UX Design",
+              affiliation: {
+                "@type": "CollegeOrUniversity",
+                name: "NIT Jalandhar",
+              },
+              knowsAbout: [
+                "Web Development",
+                "Full Stack Development",
+                "Frontend Development",
+                "Backend Development",
+                "UI/UX Design",
+                "Product Design",
+                "Software Engineering",
+                "React",
+                "Next.js",
+                "TypeScript",
+                "JavaScript",
+                "Node.js",
+                "MongoDB",
+                "Tailwind CSS",
+                "API Development",
+                "Responsive Web Design",
+                "Software Architecture",
+              ],
+              hasOccupation: {
+                "@type": "Occupation",
+                name: "Software Engineer",
+                occupationLocation: {
+                  "@type": "Country",
+                  name: "India",
+                },
+                skills:
+                  "React, Next.js, TypeScript, Node.js, MongoDB, UI/UX Design",
+              },
             },
-          },
-
-          applicationCategory: "ProfilePage",
+          ],
         }),
       }}
     />

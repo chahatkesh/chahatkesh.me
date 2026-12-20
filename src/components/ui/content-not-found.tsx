@@ -1,5 +1,4 @@
 import { Frown } from "lucide-react";
-import React from "react";
 
 const ContentNotFound = ({ text }: { text: string }) => {
   return (

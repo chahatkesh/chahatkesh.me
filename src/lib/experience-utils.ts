@@ -153,14 +153,6 @@ export function getCompanyRolesDisplay(
   return { segments, fullTitle: formatSegmentsTitle(segments) };
 }
 
-/**
- * Compact one-line summary for one or more roles at the same employer.
- * Continuous timelines merge roles and dates; gaps keep per-role date ranges.
- */
-export function formatCompanyRolesSummary(roles: RoleSummary[]): string {
-  return getCompanyRolesDisplay(roles).fullTitle;
-}
-
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------

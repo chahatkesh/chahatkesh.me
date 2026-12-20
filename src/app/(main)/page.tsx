@@ -49,6 +49,10 @@ const CodingActivity = dynamic(
 export const metadata: Metadata = getSEOTags({
   description: config.seo.defaultDescription,
   openGraph: {
+    type: "profile",
+    firstName: "Chahat",
+    lastName: "Kesharwani",
+    username: "chahatkesh",
     title: `${config.appName} - ${config.appDesignation}`,
     description: config.seo.defaultDescription,
   },

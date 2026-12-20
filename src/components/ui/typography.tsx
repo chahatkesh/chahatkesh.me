@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 
 const typography = cva([""], {
   variants: {
@@ -21,7 +21,5 @@ const typography = cva([""], {
     variant: "h2",
   },
 });
-
-export type TypographyVariants = VariantProps<typeof typography>;
 
 export const typo = typography;

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { SiSpotify } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "~/components/ui";
 import { API_ROUTES, SPOTIFY_POLL_INTERVAL_MS } from "~/constants";
 import { fetcher } from "~/lib/fetcher";
 
@@ -36,7 +35,7 @@ const SpotifyNowPlaying = () => {
     return () => observer.disconnect();
   }, []);
 
-  const { data, isPending } = useQuery<SpotifyData>({
+  const { data } = useQuery<SpotifyData>({
     queryKey: ["spotify-now-playing"],
     queryFn: () =>
       fetcher<SpotifyData>(`${API_ROUTES.SPOTIFY_NOW_PLAYING}?t=${Date.now()}`),
@@ -45,76 +44,46 @@ const SpotifyNowPlaying = () => {
     enabled: isVisible,
   });
 
-  // Keep the last successful payload when scrolled out of view; skeleton only
-  // before the first successful fetch.
-  const showSkeleton = data === undefined && (isPending || !isVisible);
-  const track =
-    data?.title && data.songUrl
-      ? {
-          title: data.title,
-          artist: data.artist,
-          album: data.album,
-          albumImageUrl: data.albumImageUrl,
-          songUrl: data.songUrl,
-          isPlaying: data.isPlaying,
-        }
-      : null;
-
+  // Keep the observer mounted even when Spotify has no track to show.
   return (
-    <div ref={containerRef} className="min-h-16 min-w-0">
-      {showSkeleton ? (
-        <div className="flex gap-3">
-          <Skeleton className="h-16 w-16 rounded" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3 w-3/4" />
-            <Skeleton className="h-2 w-1/2" />
-          </div>
-        </div>
-      ) : !track ? (
-        <div className="flex items-center gap-3 text-muted-foreground/70">
-          <div className="w-16 h-16 bg-muted rounded flex items-center justify-center">
-            <SiSpotify className="text-muted-foreground/50 text-2xl" />
-          </div>
-          <p className="text-sm">Not playing</p>
-        </div>
-      ) : (
+    <div
+      ref={containerRef}
+      className="min-h-px min-w-0 md:max-w-[45%] md:flex-1"
+    >
+      {data?.title && data.songUrl && (
         <a
-          href={track.songUrl}
+          href={data.songUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="el-focus-styles group flex min-w-0 gap-3 rounded-md"
+          className="el-focus-styles group mt-3 flex w-fit max-w-full items-center gap-2.5 rounded-md md:ml-auto md:mt-0"
         >
-          <div className="relative w-16 h-16 rounded overflow-hidden flex-shrink-0">
-            {track.albumImageUrl && (
-              <Image
-                src={track.albumImageUrl}
-                alt={track.album || "Album cover"}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-300"
-                sizes="64px"
-              />
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1 overflow-hidden">
-            <p className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-ring">
-              {track.title}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {track.artist}
-            </p>
-            <div className="flex items-center gap-1.5 mt-1">
+          {data.albumImageUrl && (
+            <Image
+              src={data.albumImageUrl}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded object-cover"
+            />
+          )}
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <SiSpotify
-                className={
-                  track.isPlaying
-                    ? "text-green-500 text-xs"
-                    : "text-muted-foreground/70 text-xs"
-                }
+                aria-hidden
+                className={data.isPlaying ? "text-success" : ""}
               />
-              <span className="text-[10px] text-muted-foreground/70">
-                {track.isPlaying ? "Playing now" : "Last played"}
-              </span>
-            </div>
+              {data.isPlaying ? "Playing now" : "Last played"}
+              <span className="sr-only">on Spotify</span>
+            </p>
+            <p className="truncate text-sm font-medium transition-colors group-hover:text-ring">
+              {data.title}
+              {data.artist && (
+                <span className="font-normal text-muted-foreground">
+                  {" "}
+                  · {data.artist}
+                </span>
+              )}
+            </p>
           </div>
         </a>
       )}

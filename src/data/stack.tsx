@@ -154,7 +154,7 @@ export const FRONTEND_STACKS: stacksProps = buildStacks("frontend", {
     className: "text-cyan-300 light:text-cyan-700",
   },
   "Chakra UI": { Icon: SiChakraui, className: "text-teal-500" },
-  "shadcn/ui": { Icon: SiShadcnui, className: "text-foreground/90" },
+  "Shadcn Ui": { Icon: SiShadcnui, className: "text-foreground/90" },
   "Aceternity UI": {
     Icon: SiFramer,
     className: "text-purple-400 light:text-purple-700",

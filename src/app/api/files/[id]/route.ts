@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 }
 
 // DELETE - Delete a shared file (protected)
-export async function DELETE(request: NextRequest, { params }: Params) {
+export async function DELETE(_request: NextRequest, { params }: Params) {
   const auth = await requireAuth();
   if (!auth.authenticated) return auth.response;
 

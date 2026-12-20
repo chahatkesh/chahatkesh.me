@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IGist extends mongoose.Document {
+interface IGist extends mongoose.Document {
   title: string;
   slug: string;
   markdownContent: string;

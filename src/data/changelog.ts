@@ -24,6 +24,102 @@ export interface MonthlyChangelog {
 
 export const monthlyChangelog: MonthlyChangelog[] = [
   {
+    month: "2026-12",
+    publishedAt: "2026-12-20T14:45:00+05:30",
+    title: "A Watch List, Daily Habits & an Admin in the Pocket",
+    summary:
+      "A month about keeping a record — films logged by month, days you can check, and the same admin tools on a phone.",
+    overview:
+      "December gave the private side of the site a second home, and gave the public side a few new rooms. Movies and series now sit on /about/watch, grouped by year, with the month and a theatre mark on the poster. Admin grew a habit tracker: you can check today, the gym day ticks itself, and a 30-day view shows the run. The same portal now lives in a native iPhone app, so a log, a photo, or a watch title can be saved without opening the laptop. On the public site, share cards carry a title and one short line, About is told more slowly, and /colophon replaced the old site page with type, color, and stack. That Chocolate Thing went up as a life note, semester 8 landed on the journey, and writing covers now follow Engineering or Life Notes.",
+    stats: { commits: 10, files: 333 },
+    changes: [
+      {
+        type: "added",
+        title: "Movies and series, logged by month",
+        description:
+          "Visiting /about/watch lists what I have watched, grouped by year. Each poster carries the month, and a theatre visit is marked on the card. Admin search uses TMDB, so a title brings its poster, year, and runtime with it. About now has a film hobby that opens the same list.",
+      },
+      {
+        type: "added",
+        title: "Days you can check",
+        description:
+          "Admin has a habit tracker. A check is allowed only for today, in India time. The Gym habit cannot be ticked by hand: a day counts when a workout exists and is either a rest day or has muscle groups. Analysis covers the last 30 days, and an unfinished today does not break yesterday's streak.",
+      },
+      {
+        type: "added",
+        title: "The admin, on the phone",
+        description:
+          "A native iPhone app signs in with the same admin account, stores the session in the Keychain, and can unlock with Face ID. Habits, gym, places, watch, gallery, files, experience photos, gists, and diagrams all write through the same APIs as the web portal. Wallpaper setup stays on the web.",
+      },
+      {
+        type: "added",
+        title: "That Chocolate Thing",
+        description:
+          "A life note from Mocha in Model Town, Jalandhar. The plate is warm cake, ganache, and a scoop of ice cream, and the piece stays with the bite that takes both. The essay has a photo from the table and a cocoa cover of its own.",
+      },
+      {
+        type: "added",
+        title: "Semester 8, on the journey",
+        description:
+          "The B.Tech page now includes the 2026-27 electives: low temperature instrumentation, industrial environmental management, and AI ethics, plus Major Project Phase-II.",
+      },
+      {
+        type: "improved",
+        title: "Share cards that say one thing",
+        description:
+          "Open Graph images used to stack a badge, a subtitle, a paragraph, and tags. They now carry a title, an optional eyebrow, and one short line, set in Outfit. Title size follows the length of the title, and the supporting line breaks on a word.",
+      },
+      {
+        type: "improved",
+        title: "About, told more slowly",
+        description:
+          "The about page is a slower personal account: curiosity, NIT Jalandhar, Annam, hackathons, Zenbase, and Layr as a finished chapter. Company, hackathon, and résumé previews sit in the prose, and a Read more fold keeps the first screen shorter. The hobbies now include the watch list.",
+      },
+      {
+        type: "improved",
+        title: "A colophon of type, color, and stack",
+        description:
+          "/site is now /colophon, in the footer and the sitemap. The tabbed page is gone. The new one shows the fonts, the palette, and the tools the site is built with, plus a few notes on the sky, the covers, and now playing.",
+      },
+      {
+        type: "improved",
+        title: "Contact, Spotify, and hobbies, quieter",
+        description:
+          "The contact block, the now-playing card, and Outside the Screen were redrawn as quieter personal cards. Hobby photographs fill the frame on About, and the watch card can show two recent posters.",
+      },
+      {
+        type: "improved",
+        title: "Covers that know the essay",
+        description:
+          "A writing cover now follows the category. Engineering pieces share one plate and diagram the idea. Life Notes sketch one detail from the story, on their own paper. The same drawing is used on the card, the article, and the social image.",
+      },
+      {
+        type: "improved",
+        title: "A gym log that starts with the work",
+        description:
+          "The gym log asks for muscle groups and exercises before duration, so the work of the day comes first. On the phone, search sits in the toolbar. A new log still belongs to today. An existing past session can be opened and edited.",
+      },
+      {
+        type: "improved",
+        title: "Screens that open from the last copy",
+        description:
+          "The iPhone app keeps the last habits, gym, and library lists on disk, so a screen can open before the network returns. Launch prefetches habits and gym. Habit analysis now arrives with GET /api/habits, so the phone does not need a second request.",
+      },
+      {
+        type: "improved",
+        title: "The site dated from real content",
+        description:
+          "Structured data now uses the latest essay, project, video, or changelog date, not the build clock. The résumé is noindex. Essay Markdown twins stay fetchable, point back at the HTML page, and ask search to keep a single URL.",
+      },
+      {
+        type: "fixed",
+        title: "Gym logging stays on today",
+        description:
+          "A new workout can only be opened for today. Days that already have a session can still be edited. An empty past day no longer opens a blank form.",
+      },
+    ],
+  },
+  {
     month: "2026-11",
     publishedAt: "2026-11-28T22:20:00+05:30",
     title: "A Sky on the Clock, Roles That Open & a Map You Can Read",
@@ -660,7 +756,7 @@ export const monthlyChangelog: MonthlyChangelog[] = [
     summary:
       "The most ambitious month yet: an admin system, cloud media, analytics, and a wave of new pages and content.",
     overview:
-      "December was a sprint in the truest sense — dozens of commits that turned a portfolio into a platform. An authenticated admin system went in, Cloudinary took over media, Google Analytics and Clarity started listening, and a Spotify Now Playing widget gave the site a heartbeat. New About, Experience, and About-This-Site pages gave everything room to breathe. If one month defined the site, it was this one.",
+      "December was a sprint in the truest sense — dozens of commits that turned a portfolio into a platform. An authenticated admin system went in, Cloudinary took over media, Google Analytics and Clarity started listening, and a Spotify Now Playing widget gave the site a heartbeat. New About, Experience, and Colophon pages gave everything room to breathe. If one month defined the site, it was this one.",
     stats: { commits: 42, files: 346 },
     changes: [
       {
@@ -691,7 +787,7 @@ export const monthlyChangelog: MonthlyChangelog[] = [
         type: "added",
         title: "Room to tell the story",
         description:
-          "Detailed experience pages with a timeline and carousel, a richer About section, and a new About-This-Site page covering the tech and design philosophy behind it all.",
+          "Detailed experience pages with a timeline and carousel, a richer About section, and a new Colophon page covering the tech and design philosophy behind it all.",
       },
       {
         type: "added",
@@ -906,30 +1002,6 @@ export const monthlyChangelog: MonthlyChangelog[] = [
     ],
   },
 ];
-
-export const changelogStats = monthlyChangelog.reduce(
-  (acc, month) => {
-    acc.totalMonths += 1;
-    acc.totalChanges += month.changes.length;
-    acc.totalCommits += month.stats.commits;
-
-    for (const change of month.changes) {
-      acc.typeCounts[change.type] += 1;
-    }
-
-    return acc;
-  },
-  {
-    totalMonths: 0,
-    totalChanges: 0,
-    totalCommits: 0,
-    typeCounts: {
-      added: 0,
-      improved: 0,
-      fixed: 0,
-    },
-  },
-);
 
 /** Find a single month's changelog by its ISO month slug (e.g. "2026-06"). */
 export function getChangelogEntry(month: string): MonthlyChangelog | undefined {

@@ -10,7 +10,7 @@ import type { IWorkout } from "~/models";
 import type { GymDaySummary, GymSummary } from "~/types/gym";
 
 /** Maps stored workouts to chart-ready day summaries (no exercise names). */
-export async function loadGymDaySummaries(): Promise<GymDaySummary[] | null> {
+async function loadGymDaySummaries(): Promise<GymDaySummary[] | null> {
   const connection = await dbConnect();
   if (!connection) return null;
 

@@ -1492,13 +1492,75 @@ export const btechCourses: Semester[] = [
       {
         code: "ICTR0400",
         name: "Industrial Practical Training",
-        professor: "",
+        professor: "Dr. Om Prakash Verma",
         credits: 3,
         type: "Project",
       },
       {
         code: "ICPR0401",
         name: "Major Project (Phase-I)",
+        professor: "Dr. Karan Veer",
+        credits: 4,
+        type: "Project",
+      },
+    ],
+  },
+  {
+    id: "sem-8",
+    number: 8,
+    academicYear: "2026-27",
+    courses: [
+      {
+        code: "ICDE0420",
+        name: "Low Temperature Instrumentation and Application",
+        professor: "Dr. Ravi Verma",
+        credits: 3,
+        type: "Elective",
+        syllabus: [
+          {
+            unit: 1,
+            topics:
+              "Introduction: Introduction to Low Temperature Instrumentation, Application of low temperature Instrumentation in space exploration, biomedical, Superconductivity and quantum computing, study of gas Kinetic theory for low temperature instrumentation, Properties of conductance in low temperature, Gas flow Regimes and vapour pressure characteristics at low temperature. Application of pumping of gas at low temperature, study of physiosorption, chemisorption and condensation.",
+          },
+          {
+            unit: 2,
+            topics:
+              "Vacuum Pumps for Low Temperature Instrumentation: Introduction, working principle, and operating regime of Mechanical pump, Diffusion pump, Turbo molecular pump, Cryocondensation pump, cryotrapping and cryosorption Pump, Sputter ion pump.",
+          },
+          {
+            unit: 3,
+            topics:
+              "Gauges for Low Temperature Instrumentation: Penning gauge, Silicon diode gauge (SI410B and SiDT670), Hot cathode ionization gauge, Cernox based gauge, Ruthenium Oxide gauge.",
+          },
+          {
+            unit: 4,
+            topics:
+              "Vacuum and Low Temperature Instrumentation: Vacuum materials, Multilayer Insulation, Vacuum Gauges, Gas Regulators, Flow Meters, Residual Gas Analyzers, Leak detection and detectors, troubleshooting aspects of Vacuum and Low Temperature Instrumentation.",
+          },
+          {
+            unit: 5,
+            topics:
+              "Vacuum Applications for Low Temperature Instrumentation: Freeze drying, Packaging, Vacuum coating, Microelectronics, Particle accelerators, Distillation, Metallurgical processes, Television and X-ray tubes, Cryogenic Insulation.",
+          },
+        ],
+      },
+      {
+        code: "CHGE0456",
+        name: "Industrial Environmental Management",
+        professor: "Dr. JK Ratan",
+        credits: 3,
+        type: "Elective",
+      },
+      {
+        code: "HMGE0429",
+        name: "Introduction to AI Ethics",
+        professor: "Dr.",
+        credits: 3,
+        type: "Elective",
+      },
+      {
+        code: "ICPR0402",
+        name: "Major Project (Phase-II)",
         professor: "Dr. Karan Veer",
         credits: 4,
         type: "Project",

@@ -45,9 +45,9 @@ const VisitorCounter = () => {
   }, []);
 
   return (
-    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-      <Users className="h-4 w-4" aria-hidden="true" />
-      <span className="inline-block min-w-[8.5rem] whitespace-nowrap tabular-nums">
+    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <Users className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="whitespace-nowrap tabular-nums">
         Visitor #{count === null ? "—" : count.toLocaleString()}
       </span>
     </div>

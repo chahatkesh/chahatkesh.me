@@ -3,7 +3,6 @@
 import MobileNav from "./mobile-nav";
 import NavList from "./nav-list";
 import {
-  adminNavData,
   isAdminNavActive,
   isPublicNavActive,
   navData,
@@ -17,8 +16,7 @@ interface NavbarProps {
   variant?: NavbarVariant;
 }
 
-const Navbar = ({ variant = "public", items }: NavbarProps) => {
-  const resolvedItems = items ?? (variant === "admin" ? adminNavData : navData);
+const Navbar = ({ variant = "public", items = navData }: NavbarProps) => {
   const isActive = variant === "admin" ? isAdminNavActive : isPublicNavActive;
 
   return (
@@ -27,12 +25,14 @@ const Navbar = ({ variant = "public", items }: NavbarProps) => {
       role="navigation"
       aria-label={variant === "admin" ? "Admin navigation" : "Main"}
     >
-      <div className="hidden sm:block">
-        <NavList items={resolvedItems} isActive={isActive} />
+      <div
+        className={variant === "admin" ? "hidden lg:block" : "hidden sm:block"}
+      >
+        <NavList items={items} isActive={isActive} />
       </div>
 
-      <div className="block sm:hidden">
-        <MobileNav items={resolvedItems} isActive={isActive} />
+      <div className={variant === "admin" ? "lg:hidden" : "sm:hidden"}>
+        <MobileNav items={items} isActive={isActive} />
       </div>
     </nav>
   );

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "~/lib/utils";
 
-export type GymAdminSection = "log" | "photos" | "wallpaper" | "exercises";
+type GymAdminSection = "log" | "photos" | "wallpaper" | "exercises";
 
 const ITEMS: Array<{
   id: GymAdminSection;
@@ -39,7 +39,7 @@ export function GymAdminNav({ active }: GymAdminNavProps) {
                 className={cn(
                   "el-focus-styles inline-flex min-h-9 items-center text-sm transition-colors duration-200",
                   isActive
-                    ? "text-ring"
+                    ? "font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

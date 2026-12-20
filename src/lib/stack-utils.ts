@@ -1,8 +1,5 @@
 import {
   ALL_STACKS_FLAT,
-  BACKEND_DEVOPS,
-  FRONTEND_STACKS,
-  LANGUAGES_TOOLS,
   STACK_CATEGORIES,
   type StackCategory,
   type StackMeta,
@@ -14,7 +11,7 @@ import type { Project } from "~/data/projects";
 
 export type StackEntry = StackMeta & { name: string };
 
-export type StackUsage = {
+type StackUsage = {
   projects: Project[];
   experiences: Experience[];
   projectCount: number;
@@ -29,7 +26,7 @@ const CATEGORY_LABELS: Record<StackCategory, string> = {
 };
 
 /** Resolve a stack display name from ALL_STACKS; returns undefined for unknown tags. */
-export function resolveStackName(name: string): string | undefined {
+function resolveStackName(name: string): string | undefined {
   if (ALL_STACKS_FLAT[name]) return name;
 
   for (const [stackName, meta] of Object.entries(ALL_STACKS_FLAT)) {
@@ -51,7 +48,7 @@ export function getStackBySlug(slug: string): StackEntry | undefined {
   return getAllStacks().find((stack) => stack.slug === slug);
 }
 
-export function getStackByName(name: string): StackEntry | undefined {
+function getStackByName(name: string): StackEntry | undefined {
   const resolved = resolveStackName(name);
   if (!resolved) return undefined;
   const meta = ALL_STACKS_FLAT[resolved];
@@ -68,7 +65,7 @@ export function getStackCategoryLabel(category: StackCategory): string {
 }
 
 /** Names that should match when finding usage for a stack page (includes aliases). */
-export function getStackMatchNames(name: string): string[] {
+function getStackMatchNames(name: string): string[] {
   const stack = getStackByName(name);
   if (!stack) return [name];
 
@@ -248,4 +245,4 @@ export function formatStackUsageCounts(usage: StackUsage): string {
   return parts.join(" · ");
 }
 
-export { STACK_CATEGORIES, LANGUAGES_TOOLS, FRONTEND_STACKS, BACKEND_DEVOPS };
+export { STACK_CATEGORIES };

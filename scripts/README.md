@@ -1,6 +1,18 @@
 # Scripts
 
-Utility scripts for managing project data and codebase metrics.
+Utility scripts for creating the admin user, managing project dates, Colophon versions, and YouTube videos. Agent notes: [AGENTS.md](AGENTS.md).
+
+## create-admin.ts
+
+Creates an `Admin` user in MongoDB with a bcrypt-hashed password. Needs `.env.local` with `MONGODB_URI`.
+
+```bash
+pnpm create-admin
+```
+
+The script prompts for username and password.
+
+---
 
 ## update-project-dates.mjs
 
@@ -9,7 +21,7 @@ Automatically fetches Git commit dates from GitHub repositories and updates the 
 ### Usage
 
 ```bash
-npm run update-project-dates
+pnpm update-project-dates
 ```
 
 or
@@ -27,16 +39,7 @@ For each project with a GitHub repository:
 
 ### GitHub API Rate Limits
 
-The script uses the GitHub API without authentication, which has a rate limit of 60 requests per hour. If you need to fetch dates for many repositories, you can add a GitHub personal access token:
-
-1. Create a token at https://github.com/settings/tokens
-2. Add it to your environment or modify the script to use it:
-
-```javascript
-headers: {
-  'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
-}
-```
+The script uses the unauthenticated GitHub API, which has a rate limit of 60 requests per hour.
 
 ### Notes
 
@@ -48,53 +51,6 @@ headers: {
 
 ---
 
-## update-codebase-metrics.mjs
-
-Automatically calculates codebase metrics and updates the values in `src/data/site.tsx`.
-
-### Usage
-
-```bash
-npm run update-metrics
-```
-
-or
-
-```bash
-node scripts/update-codebase-metrics.mjs
-```
-
-### What it does
-
-Scans your codebase and updates the following metrics:
-
-- **Total Lines of Code**: Counts non-empty lines in all `.ts`, `.tsx`, `.css`, and `.mjs` files in `src/`
-- **Components**: Counts React component files in `src/components/` (excludes index files)
-- **Custom Hooks**: Counts hook files in `src/hooks/` (excludes index files)
-- **API Routes**: Counts `route.ts/tsx` files in `src/app/api/`
-- **Type Definition Files**: Counts `.ts` and `.d.ts` files in `src/types/`
-- **Constant Modules**: Counts files in `src/constants/`
-- **Data Modules**: Counts files in `src/data/`
-- **Mongoose Models**: Counts model files in `src/models/`
-
-### When to run
-
-Run this script whenever you want to update the metrics displayed on your `/site` page:
-
-- Before deploying a new version
-- After adding/removing major features
-- When preparing release notes
-- As part of your CI/CD pipeline (optional)
-
-### Notes
-
-- The script automatically skips common build directories (`node_modules`, `.next`, `.git`, etc.)
-- Counts only non-empty lines (lines with actual code, excluding blank lines)
-- Updates are made directly to the `codebaseMetrics` array in `src/data/site.tsx`
-- Total lines count is formatted with commas for readability (e.g., "13,300")
-
----
-
 ## update-tech-versions.mjs
 
 Automatically syncs tech stack versions in `src/data/site.tsx` with the versions from `package.json`.
@@ -102,7 +58,7 @@ Automatically syncs tech stack versions in `src/data/site.tsx` with the versions
 ### Usage
 
 ```bash
-npm run update-tech-versions
+pnpm update-tech-versions
 ```
 
 or
@@ -118,30 +74,23 @@ Reads `package.json` and updates version numbers for:
 - **Next.js** - Shows major.minor (e.g., "16.1")
 - **React** - Shows major version only (e.g., "19")
 - **TypeScript** - Shows major.minor (e.g., "5.9")
-- **Tailwind CSS** - Shows major.minor (e.g., "3.4")
-- **Framer Motion** - Shows major version (e.g., "12")
-- **Radix UI** - Shows major.x format (e.g., "1.x")
-- **MongoDB** (via mongoose) - Shows major.minor (e.g., "9.1")
-- **React Query** - Shows major version (e.g., "5")
-- **Cloudinary** - Shows major.minor (e.g., "2.9")
-- **Zod** - Shows major version only (e.g., "4")
 
 ### When to run
 
-- After running `npm install` or `pnpm install`
-- After upgrading dependencies with `npm upgrade-interactive`
+- After running `pnpm install`
+- After updating Next.js, React, or TypeScript
 - Before deploying to ensure displayed versions match actual package versions
 - When preparing documentation or release notes
 
-### Update all metrics at once
+### Update versions and videos together
 
-For convenience, you can update codebase metrics, tech versions, and YouTube videos:
+To sync the Colophon and refresh the video catalog:
 
 ```bash
 pnpm update-all
 ```
 
-This runs `update-metrics`, `update-tech-versions`, and `update-youtube` in sequence.
+This runs `update-tech-versions` followed by `update-youtube`.
 
 ### Notes
 
@@ -149,3 +98,25 @@ This runs `update-metrics`, `update-tech-versions`, and `update-youtube` in sequ
 - Display format is optimized for readability (e.g., shows "19" instead of "19.2.4" for React)
 - If a package is not found in `package.json`, a warning is displayed but the script continues
 - Updates are made directly to the `techStack` array in `src/data/site.tsx`
+
+---
+
+## update-youtube.mjs
+
+Fetches the channel catalog from the YouTube Data API and writes `src/data/youtube.ts`. Needs `YOUTUBE_API_KEY` and `YOUTUBE_CHANNEL_ID` in `.env.local`. If those are missing, the script exits with an error. Husky pre-push already runs this sync.
+
+```bash
+pnpm update-youtube
+```
+
+or
+
+```bash
+node scripts/update-youtube.mjs
+```
+
+---
+
+## postcss-theme-import.cjs
+
+PostCSS plugin loaded from `postcss.config.mjs`. It scopes vendor `@light-theme-import` stylesheets under `:where([data-theme="light"])` so theme CSS stays isolated. This file is part of the CSS build, not a CLI.

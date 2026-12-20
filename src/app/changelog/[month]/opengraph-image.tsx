@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import { monthlyChangelog, getChangelogEntry } from "~/data/changelog";
-import { generateOGImageResponse, OG_IMAGE_SIZE } from "~/lib/og-template";
-import { formatMonth, TYPE_CONFIG, countByType } from "../_shared";
+import {
+  generateOGImageResponse,
+  ogCount,
+  OG_IMAGE_SIZE,
+} from "~/lib/og-template";
+import { formatMonth } from "../_shared";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
@@ -22,15 +26,14 @@ export default async function Image({ params }: Props) {
     notFound();
   }
 
-  const tags = countByType(entry.changes).map(
-    ({ type, count }) => `${count} ${TYPE_CONFIG[type].label}`,
-  );
-
   return generateOGImageResponse({
+    eyebrow: "Changelog",
     title: entry.title,
-    subtitle: formatMonth(entry.month),
-    description: entry.summary,
-    badge: "Changelog",
-    tags,
+    line: entry.summary,
+    facts: [
+      formatMonth(entry.month),
+      ogCount(entry.stats.commits, "commit"),
+      ogCount(entry.stats.files, "file"),
+    ],
   });
 }

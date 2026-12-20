@@ -1,0 +1,306 @@
+.entry {
+  min-width: 0;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  height: 100%;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.25rem;
+  background-color: hsl(var(--card));
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 2.2;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.plane {
+  rotate: -1.5deg;
+}
+
+.plane .paper {
+  grid-template-rows: 1fr auto auto;
+  padding: 0.65rem 0.65rem 1rem;
+}
+
+.plane .photo {
+  height: 100%;
+}
+
+/* A short strip of translucent paper tape across the print. */
+.plane .paper::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 36%;
+  width: 28%;
+  height: 1.5rem;
+  rotate: -4deg;
+  background: rgb(215 192 143 / 0.65);
+  clip-path: polygon(0 0, 100% 0, 98% 38%, 100% 65%, 99% 100%, 1% 100%, 2% 58%);
+}
+
+.plane p,
+.plane .paper > span {
+  margin-inline: 0.6rem;
+}
+
+.plane .mark {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: end;
+  color: hsl(var(--ring));
+}
+
+.plane .mark svg:first-child {
+  width: min(18vw, 6rem);
+  margin-bottom: -0.5rem;
+}
+
+.barbell {
+  rotate: 1.25deg;
+}
+
+.barbell .paper {
+  gap: 1rem;
+  background-image: linear-gradient(hsl(var(--danger) / 0.06), transparent);
+}
+
+.barbell .mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.barbell .mark::before {
+  content: "";
+  width: 70%;
+  height: 2.5rem;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.5px) 0 0 /
+    10px 10px;
+  color: hsl(var(--danger) / 0.65);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+
+.film {
+  --stub: 2.75rem;
+  rotate: -0.8deg;
+}
+
+.film .paper {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 1.25rem calc(var(--stub) + 1rem) 1.25rem 1.25rem;
+  background-image: linear-gradient(
+    115deg,
+    hsl(var(--info) / 0.08),
+    transparent
+  );
+  border-radius: 0.65rem;
+}
+
+.film .mark {
+  display: flex;
+}
+
+.film p,
+.film .paper > span {
+  grid-column: 1 / -1;
+}
+
+.stub {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--stub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border-left: 1px dashed hsl(var(--muted-foreground) / 0.5);
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  font:
+    500 0.625rem ui-monospace,
+    monospace;
+  letter-spacing: 0.18em;
+  color: hsl(var(--muted-foreground));
+}
+
+.stub::after {
+  content: "";
+  width: 1.25rem;
+  height: 3.75rem;
+  background: repeating-linear-gradient(
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 7px,
+    currentColor 7px 11px,
+    transparent 11px 13px,
+    currentColor 13px 14px,
+    transparent 14px 17px
+  );
+}
+
+/* Half-round punches at each end of the tear line. */
+.film .paper::before,
+.film .paper::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--stub) - 0.5rem);
+  width: 1rem;
+  height: 0.5rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  z-index: 1;
+}
+
+.film .paper::before {
+  top: -1px;
+}
+
+.film .paper::after {
+  bottom: -1px;
+  rotate: 180deg;
+}
+
+.posters {
+  grid-area: 1 / 2;
+  width: 7rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.posters img {
+  grid-area: 1 / 1;
+  width: 60%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 2px solid hsl(var(--background));
+  border-radius: 0.25rem;
+  rotate: 5deg;
+}
+
+.posters img:first-child:not(:only-child) {
+  z-index: 1;
+  translate: 25% 3%;
+  rotate: 8deg;
+}
+
+.posters img + img {
+  translate: -25% -3%;
+  rotate: -10deg;
+}
+
+/* A film frame fills the same space while posters load or if none exist. */
+.posters:empty::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 85%;
+  aspect-ratio: 1.4;
+  border-block: 5px dashed hsl(var(--info) / 0.55);
+  background: hsl(var(--info) / 0.1);
+  rotate: 8deg;
+}
+
+.posters:empty::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.25rem;
+  aspect-ratio: 1;
+  background: hsl(var(--info));
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+  rotate: 8deg;
+}
+
+.notebook {
+  rotate: 0.75deg;
+}
+
+.notebook .paper {
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  padding: 1.75rem 1.5rem 1.75rem 2.75rem;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 1.75rem,
+      hsl(var(--danger) / 0.35) 1.75rem 1.8125rem,
+      transparent 1.8125rem
+    ),
+    repeating-linear-gradient(
+      transparent 0 calc(1.75rem - 1px),
+      hsl(var(--foreground) / 0.08) 0 1.75rem
+    );
+}
+
+@media (min-width: 768px) {
+  .plane,
+  .film {
+    grid-column: span 7;
+  }
+
+  .barbell,
+  .notebook {
+    grid-column: span 5;
+  }
+
+  .film {
+    --stub: 3.5rem;
+  }
+
+  .film .paper {
+    grid-template-columns: 1fr 9rem;
+    grid-template-rows: auto 1fr auto;
+    padding: 1.75rem calc(var(--stub) + 1.25rem) 1.75rem 1.5rem;
+  }
+
+  .posters {
+    grid-row: 1 / 4;
+    width: 100%;
+  }
+
+  .film p,
+  .film .paper > span {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry {
+    transition: translate 240ms ease-out;
+  }
+
+  .posters img {
+    transition: rotate 280ms ease-out;
+  }
+
+  .film .paper:is(:hover, :focus-visible) .posters img:first-child {
+    rotate: 12deg;
+  }
+
+  .film .paper:is(:hover, :focus-visible) .posters img + img {
+    rotate: -15deg;
+  }
+
+  .entry:focus-within {
+    translate: 0 -4px;
+  }
+
+  @media (hover: hover) {
+    .entry:hover {
+      translate: 0 -4px;
+    }
+  }
+}

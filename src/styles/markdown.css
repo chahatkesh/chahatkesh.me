@@ -287,6 +287,10 @@
   .markdown-github.markdown-body.writing-prose .writing-figure img {
     min-width: 40rem;
   }
+
+  .markdown-github.markdown-body.writing-prose .writing-photo img {
+    min-width: 0;
+  }
 }
 
 .markdown-github.markdown-body.writing-prose .writing-figure figcaption {

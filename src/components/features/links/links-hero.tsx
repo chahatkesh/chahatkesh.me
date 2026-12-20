@@ -1,8 +1,8 @@
 import Image from "next/image";
 import config from "~/config";
 import chahat from "~/assets/images/chahat.jpg";
-import LinkStats from "~/components/features/link-stats";
-import { LocalTime } from "~/components/features/links/local-time";
+import LinkStats from "./link-stats";
+import { LocalTime } from "./local-time";
 
 export function LinksHero() {
   return (

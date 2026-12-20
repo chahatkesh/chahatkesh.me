@@ -64,9 +64,7 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          SKIP_ENV_VALIDATION: true
           MONGODB_URI: mongodb://localhost:27017/dummy
-          NEXTAUTH_SECRET: dummy-secret-for-build
           NEXT_PUBLIC_RESUME_URL: ${{ secrets.NEXT_PUBLIC_RESUME_URL }}
 
       - name: Security audit

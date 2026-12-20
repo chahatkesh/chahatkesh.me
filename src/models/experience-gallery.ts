@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export interface IExperienceGalleryImage extends mongoose.Document {
+interface IExperienceGalleryImage extends mongoose.Document {
   experienceSlug: string;
   imageUrl: string;
   publicId: string;

@@ -6,10 +6,6 @@ export const contentType = "image/png";
 export default async function Image() {
   return generateOGImageResponse({
     title: "Gym",
-    subtitle: "Discipline outside the terminal",
-    description:
-      "Training routines, consistency lessons, and how physical discipline sharpens my engineering focus.",
-    badge: "Gym",
-    tags: ["Training", "Consistency", "Discipline"],
+    line: "Training logs, muscle balance, and lessons from consistency.",
   });
 }

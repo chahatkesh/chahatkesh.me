@@ -41,11 +41,6 @@ export interface WorkoutListApiResponse {
   data: WorkoutSession[];
 }
 
-export interface WorkoutItemApiResponse {
-  success: boolean;
-  data: WorkoutSession;
-}
-
 /** Compact per-day record consumed by every public chart. */
 export interface GymDaySummary {
   date: string;
@@ -139,11 +134,6 @@ export interface GymExerciseListApiResponse {
   data: GymExercise[];
 }
 
-export interface GymExerciseItemApiResponse {
-  success: boolean;
-  data: GymExercise;
-}
-
 /** Date-only progress photo for the public gym page. */
 export interface GymProgressPhoto {
   _id: string;
@@ -157,21 +147,4 @@ export interface GymProgressPhoto {
 export interface GymProgressPhotoListApiResponse {
   success: boolean;
   data: GymProgressPhoto[];
-}
-
-export interface GymProgressPhotoItemApiResponse {
-  success: boolean;
-  data: GymProgressPhoto;
-}
-
-export function toGymProgressPhoto(photo: GymProgressPhoto): {
-  id: string;
-  date: string;
-  src: string;
-} {
-  return {
-    id: photo._id,
-    date: photo.date,
-    src: photo.imageUrl,
-  };
 }

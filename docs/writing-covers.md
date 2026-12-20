@@ -1,6 +1,6 @@
 # Writing covers
 
-Every writing piece gets a cover drawn in code. There is no image file. `generateWritingCoverSvg` in `src/lib/writing-cover.ts` builds the SVG from the title, and the same drawing is used everywhere:
+Every writing piece gets a cover drawn in code. There is no image file. `generateWritingCoverSvg` in `src/lib/writing-cover.ts` builds the SVG from the category and title, and the same drawing is used everywhere:
 
 - The card on `/about/writing`, at 16:10.
 - The header on the piece itself, at 2:1 on a phone and 2.2:1 on a wider screen.
@@ -12,11 +12,12 @@ A cover should be readable at the size of a card, still quiet at the size of the
 
 ## What to draw
 
-Draw the one thing the piece is about. A house and a hostel. A person and the people near them. A page becoming separate modules. A file tree. If the drawing needs a caption to be understood, it is the wrong drawing.
+Set `category` in the MDX frontmatter. It selects the drawing style and the label next to the date. Tags describe topics and do not affect the cover.
 
-Keep it small. Most covers are four to eight marks. One circle, a few lines, a couple of rectangles. Straight lines, circles, and rounded rectangles only. No text, no letters, no imported icons, no photographs, no shadows, and no extra frames around the drawing.
+- `engineering` (Engineering): diagram the idea with straight lines, circles, and rounded rectangles. A page becoming separate modules. A file tree.
+- `life-notes` (Life Notes): sketch one detail from the story, like the pressure cooker heard on a call home. Draw curves with small imperfections in `lifeNoteSketch`. Don't randomize the strokes: the reader should recognize the same drawing everywhere.
 
-Give the cover one accent, and spend it on the subject: the lit window, the person kept close, the step not yet taken, the file that matters. A short accent line and a small accent mark can belong to the same idea, as the path and the window do on the home cover. Do not sprinkle the accent around.
+Keep it small. No text, letters, imported icons, photographs, shadows, or decorative borders. Give the cover one accent, and spend it on the subject: the steam, the cherry, the first pencil stroke, the file that matters.
 
 Leave most of the frame empty. The quiet area is part of the look. If two pieces would get the same picture, change the drawing or the keywords until each one belongs to its piece.
 
@@ -32,7 +33,7 @@ Importance comes from three ink levels, passed to the pen:
 
 Dark and light are the same drawing. The pen picks the opacity for the theme, so a `faint` line has to survive on both the dark plate and the tinted paper. Check both before keeping a mark.
 
-Draw only through the pen from `createPen`. The helpers are `line`, `path`, `rect`, `circle`, `accentRect`, `accentDot`, and `accentLine`. Hand-written stroke attributes drift, which is how the old covers ended up with a different weight on every piece.
+Draw only through the pen from `createPen`. The helpers are `line`, `path`, `rect`, `circle`, `accentRect`, `accentDot`, `accentLine`, and `accentPath`. Hand-written stroke attributes drift, which is how the old covers ended up with a different weight on every piece.
 
 ## Stay inside the crop
 
@@ -47,53 +48,61 @@ The canvas is 1600 by 900, and the SVG uses `xMidYMid slice`, so each frame cuts
 
 The region that survives every crop is roughly x 80 to 1520 and y 90 to 810. Keep the actual drawing tighter than that, near the center, so the frame stays quiet after cropping. Nothing important belongs in the bottom quarter: the social image covers it with the title.
 
-Build coordinates from `cx` and `cy` (the center of the canvas) so a drawing stays centered when the canvas numbers change.
+Build coordinates from `cx` and `cy` (the center of the canvas). Life Notes sketches are already translated to that center, so draw around `(0, 0)`.
 
 ## How a title picks its cover
 
-`inferWritingCoverMotif` tests the lowercased title against a list of patterns and returns the first match. Anything that matches nothing gets `growth`. Order matters, and a broad word steals later pieces. `know` already catches "knows" and would catch "knowledge". Put the specific pattern above the general one.
+`inferWritingCoverMotif` tests the lowercased title only against patterns for its category and returns the first match. Put specific patterns before general ones. Only the archive social image omits the category.
 
 Current motifs, in match order:
 
 | Motif | Matches | Palette | Used by |
 | --- | --- | --- | --- |
-| `home` | home, hostel, heart, house | brass | Finding Home Between Hostel and Heart |
+| `home` | home, hostel, heart, house | brass | Finding Home |
 | `company` | company, friend, greatness, together | rose | Finding Greatness in the Company We Keep |
-| `uncertainty` | know, anything, uncertain, figured | iris | No One Knows Anything |
+| `cake` | chocolate, dessert, ganache | cocoa | That Chocolate Thing |
+| `uncertainty` | Life Notes fallback | iris | No One Knows Anything |
 | `architecture` | architect, monolith, frontend, magazine | copper | From Magazines to Micro Frontends |
 | `structure` | shape, codebase, folder, structure | slate | The Shape of a Codebase |
 | `backend` | backend, server, request | teal | The Backend First Principle |
-| `growth` | grow, learn, start, and the fallback | sage | nothing yet |
-| `writing` | writ, essay, note | teal | nothing yet |
+| `growth` | Engineering fallback | sage | nothing yet |
+| `writing` | no category | teal | Writing archive preview |
 
-`writing` shares teal with `backend`. `growth` has sage to itself. Sharing a hue with one neighbor is fine. Avoid a third cover in the same hue, since the index shows them in a row.
+`writing` shares teal with `backend`. `growth` has sage to itself. `cocoa` belongs to the cake. Sharing a hue with one neighbor is fine. Avoid a third cover in the same hue, since the index shows them in a row.
 
 ## Adding a cover to a new piece
 
 1. Read the title against the table above. If the right motif already matches, there is nothing to draw. Open the card and the article page and confirm it still reads.
-2. If the title falls through to `growth` and that drawing is wrong, add a keyword to an existing motif before inventing a new one. Add the word to that motif's pattern in `inferWritingCoverMotif`, and keep the word specific enough that it will not claim a later title.
+2. If the fallback is wrong, look for an existing motif in the same category. Add a specific keyword to that motif's pattern in `inferWritingCoverMotif` if it fits.
 3. Add a motif only when no existing drawing can honestly stand for the piece.
 
 ## Adding a motif
 
 1. Say, in one sentence, what the drawing is. That sentence becomes the comment above the case. If the sentence needs "and" more than once, the drawing is two ideas. Cut one.
-2. Add the name to `WRITING_COVER_MOTIFS`.
-3. Point it at a palette in `MOTIF_PALETTE`. Reuse one. Add a new palette only when every existing hue would sit next to a twin, and then add the same key to both `WRITING_COVER_PALETTES` and `WRITING_COVER_PALETTES_LIGHT`.
+2. Add the motif name as a key in `MOTIF_PALETTE`. Its keys define `WritingCoverMotif`.
+3. Point it at an existing palette for ink and accent. Add a new palette only when every existing hue would sit next to a twin, and then add the same key to both `WRITING_COVER_PALETTES` and `WRITING_COVER_PALETTES_LIGHT`.
 4. Add the keyword pattern above the fallback, and above any broader pattern it could lose to.
-5. Add a `case` in `motifMarkup`. Use the pen, one accent, and the three ink levels. Keep the drawing inside the safe region above.
+5. Add a `case` in `motifMarkup`. For Life Notes, route it to `lifeNoteSketch` and draw there. Use the pen, one accent, and the three ink levels. Keep the drawing inside the safe region above.
 6. Look at it beside the existing covers, not on its own. A cover that looks fine alone can break the set by being busier, heavier, or a different kind of picture.
 
-Do not add grain, glow, or a vignette inside a motif. `generateWritingCoverSvg` already paints a flat background, a faint white sheen, a soft accent glow behind the drawing, and a light grain. Those are shared, so the set stays one family. Filter ids go through `coverId`, which includes the theme and the slug, because both themes and several covers can sit in one page.
+## Backgrounds
+
+`generateWritingCoverSvg` handles the surface separately from the drawing. Keep texture and lighting out of individual motifs.
+
+- Life Notes uses the same warm ivory paper in light mode and matte charcoal paper in dark mode for every story. Short, irregular fibers and fine grain sit behind the ink. There is no sheen or accent glow.
+- Engineering and the Writing archive preview use one cool plate in each theme, with the same light grain. Only the diagram changes from piece to piece.
+
+Pattern and filter IDs go through `coverId`, which includes the theme and the slug, because both themes and several covers can sit on one page.
 
 ## Palettes
 
 A palette has three colors:
 
-- `bg` is the plate. Dark covers are a little lighter than the page, so they read as cards. Light covers are tinted paper, not pure white.
+- `bg` is unused for the cover surface. Engineering uses `ENGINEERING_PLATE`. Life Notes uses its shared paper color.
 - `ink` is the line color.
 - `accent` is used once.
 
-The light palette is the same hue printed on paper: a warm background, dark ink, and a deeper accent so the mark still reads on a pale ground. Change a hue in both themes or the pair drifts apart.
+The light palette keeps the same hue for ink and accent so the mark still reads on a pale ground. Change a hue in both themes or the pair drifts apart.
 
 ## Check it
 
@@ -106,4 +115,4 @@ Any "no" means it is not done.
 - The subject is not in the bottom quarter, where the social title lands.
 - Faint lines are visible in dark and in light.
 - Next to the other covers, it has the same weight and the same amount of quiet space.
-- The keyword you added does not steal an existing title. Run the current titles through `inferWritingCoverMotif` and confirm each still returns the motif in the table.
+- The keyword you added does not steal an existing title. Run the current entries through `inferWritingCoverMotif(title, category)` and confirm each still returns the motif in the table.

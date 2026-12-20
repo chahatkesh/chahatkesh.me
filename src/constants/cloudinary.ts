@@ -12,7 +12,7 @@ export const CLOUDINARY_UPLOAD_PRESET =
   process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "portfolio_gallery";
 
 /** Cloudinary destination folders, grouped by feature. */
-export const CLOUDINARY_FOLDERS = {
+const CLOUDINARY_FOLDERS = {
   FILES: "portfolio/files",
   GALLERY: "portfolio/gallery",
   GYM_PROGRESS: "portfolio/gym",

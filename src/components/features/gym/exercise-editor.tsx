@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -30,7 +30,7 @@ const numberInputClassName =
   "h-9 border-border bg-card text-center text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 /** Compact “last time” label for chips and copy-last. */
-export function formatLastPerformed(
+function formatLastPerformed(
   entry: ExerciseHistoryEntry | undefined,
 ): string | null {
   if (!entry) return null;
@@ -85,22 +85,40 @@ export function ExerciseEditor({
   onMove,
   onApplyLast,
 }: ExerciseEditorProps) {
+  const [query, setQuery] = useState("");
+
   if (groups.length === 0) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        Select a muscle group to pick exercises.
-      </p>
-    );
+    return null;
   }
 
   const addedIds = new Set(exercises.map((exercise) => exercise.exerciseId));
+  const needle = query.trim().toLowerCase();
 
   return (
     <div className="space-y-5">
+      <div className="space-y-1">
+        <Label
+          htmlFor="gym-exercise-search"
+          className="text-xs text-muted-foreground"
+        >
+          Exercises
+        </Label>
+        <Input
+          id="gym-exercise-search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search exercises"
+          disabled={disabled}
+          className="h-9"
+        />
+      </div>
       {groups.map((group) => {
         const color = MUSCLE_GROUP_COLORS[group];
         const groupCatalog = catalog
           .filter((exercise) => exercise.group === group)
+          .filter((exercise) =>
+            needle ? exercise.name.toLowerCase().includes(needle) : true,
+          )
           .sort((a, b) => {
             // Most-logged first, then catalog sort order, then name.
             if (b.usageCount !== a.usageCount) {
@@ -133,16 +151,43 @@ export function ExerciseEditor({
               ) : null}
             </div>
 
+            {groupExercises.length > 0 ? (
+              <div className="space-y-2">
+                {groupExercises.map((exercise, index) => (
+                  <ExerciseRow
+                    key={exercise.key}
+                    exercise={exercise}
+                    disabled={disabled}
+                    canMoveUp={index > 0}
+                    canMoveDown={index < groupExercises.length - 1}
+                    lastLabel={formatLastPerformed(
+                      historyByName.get(exercise.name),
+                    )}
+                    onUpdate={onUpdate}
+                    onRemove={onRemove}
+                    onMove={onMove}
+                    onApplyLast={onApplyLast}
+                  />
+                ))}
+              </div>
+            ) : null}
+
             {groupCatalog.length === 0 ? (
               <p className="text-[11px] text-muted-foreground">
-                No exercises in this group yet.{" "}
-                <Link
-                  href="/admin/gym/exercises"
-                  className="inline-flex items-center gap-1 font-medium text-ring underline-offset-2 hover:underline"
-                >
-                  <ListChecks className="size-3" />
-                  Manage exercises
-                </Link>
+                {needle ? (
+                  "No matching exercises."
+                ) : (
+                  <>
+                    No exercises in this group yet.{" "}
+                    <Link
+                      href="/admin/gym/exercises"
+                      className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-2 hover:underline"
+                    >
+                      <ListChecks className="size-3" />
+                      Manage exercises
+                    </Link>
+                  </>
+                )}
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -176,27 +221,6 @@ export function ExerciseEditor({
                 })}
               </div>
             )}
-
-            {groupExercises.length > 0 ? (
-              <div className="space-y-2">
-                {groupExercises.map((exercise, index) => (
-                  <ExerciseRow
-                    key={exercise.key}
-                    exercise={exercise}
-                    disabled={disabled}
-                    canMoveUp={index > 0}
-                    canMoveDown={index < groupExercises.length - 1}
-                    lastLabel={formatLastPerformed(
-                      historyByName.get(exercise.name),
-                    )}
-                    onUpdate={onUpdate}
-                    onRemove={onRemove}
-                    onMove={onMove}
-                    onApplyLast={onApplyLast}
-                  />
-                ))}
-              </div>
-            ) : null}
           </div>
         );
       })}

@@ -30,10 +30,9 @@ export default async function Image({ params }: Props) {
   }
 
   return generateOGImageResponse({
+    eyebrow: "Note",
     title: gist.title,
-    subtitle: "Markdown gist",
-    description: markdownToSnippet(gist.markdownContent),
-    badge: "Gist",
-    tags: ["Gist", "Markdown"],
+    line: markdownToSnippet(gist.markdownContent),
+    facts: ["Markdown"],
   });
 }

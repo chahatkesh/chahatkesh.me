@@ -1,7 +1,9 @@
 import config from "~/config";
+import { getSiteLastModified } from "~/lib/site-dates";
 
-export function HomeJsonLd() {
-  const currentDate = new Date().toISOString();
+export async function HomeJsonLd() {
+  const dateModified = await getSiteLastModified();
+  const origin = `https://${config.domainName}`;
 
   return (
     <script
@@ -10,22 +12,19 @@ export function HomeJsonLd() {
         __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
+          "@id": `${origin}/#website`,
           name: config.appName,
           description: config.seo.defaultDescription,
-          url: `https://${config.domainName}/`,
+          url: origin,
+          inLanguage: config.seo.language,
           datePublished: config.seo.siteCreationDate,
-          dateModified: currentDate,
-          author: {
-            "@type": "Person",
-            name: config.appName,
-            jobTitle: config.appDesignation,
-            url: `https://${config.domainName}/about`,
-          },
+          dateModified,
+          publisher: { "@id": `${origin}/#person` },
           potentialAction: {
             "@type": "SearchAction",
             target: {
               "@type": "EntryPoint",
-              urlTemplate: `https://${config.domainName}/projects?search={search_term_string}`,
+              urlTemplate: `${origin}/projects?search={search_term_string}`,
             },
             "query-input": "required name=search_term_string",
           },
