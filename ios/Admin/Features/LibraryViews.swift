@@ -14,50 +14,94 @@ struct GalleryView: View {
     @State private var isUploading = false
 
     var body: some View {
-        AsyncStateView(isLoading: isLoading, error: error, retry: { Task { await load() } }) {
-            List {
-                PhotosPicker(isUploading ? "Uploading…" : "Upload image", selection: $picker, matching: .images)
-                    .disabled(isUploading)
-                if isUploading {
-                    HStack {
-                        ProgressView()
-                        Text("Upload complete next: add title, location, and date.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
+        AdminLoadGate(
+            isLoading: isLoading,
+            hasContent: !images.isEmpty,
+            error: error,
+            retry: { Task { await load() } }
+        ) {
+            AdminGridSkeleton(label: "Loading gallery")
+        } content: {
+            Group {
                 if images.isEmpty && !isUploading {
-                    AdminEmptyState(title: "No gallery images", systemImage: "photo", message: "Upload a photo, then fill in the details.")
-                        .listRowBackground(Color.clear)
-                }
-                ForEach(images) { image in
-                    Button { draft = GalleryDraft(image: image) } label: {
-                        HStack(spacing: 12) {
-                            RemoteImage(url: URL(string: image.imageUrl), maxPixel: 140)
-                                .frame(width: 56, height: 56)
-                                .clipped()
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(image.title).foregroundStyle(.primary)
-                                Text("\(image.location) · \(AdminDates.displayDay(image.date))")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                if image.isFeatured {
-                                    Text("Featured")
-                                        .font(.caption2)
-                                        .foregroundStyle(.tint)
+                    AdminUnavailableState(
+                        title: "No gallery images",
+                        systemImage: "photo",
+                        message: "Upload a photo, then fill in the details."
+                    ) {
+                        PhotosPicker(selection: $picker, matching: .images) {
+                            Label("Upload image", systemImage: "photo.badge.plus")
+                                .font(.body.weight(.semibold))
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 12)
+                        }
+                        .adminGlassButton(prominent: true)
+                        .disabled(isUploading)
+                    }
+                } else {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 16) {
+                            if isUploading {
+                                AdminUploadStatus(message: "Next: add title, location, and date.")
+                            }
+                            if !error.isEmpty {
+                                Text(error).foregroundStyle(AdminTheme.text)
+                            }
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                                ForEach(images) { image in
+                                    Button { draft = GalleryDraft(image: image) } label: {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            ZStack(alignment: .topTrailing) {
+                                                RemoteImage(url: URL(string: image.imageUrl), maxPixel: 420)
+                                                    .frame(maxWidth: .infinity)
+                                                    .frame(height: 140)
+                                                    .clipped()
+                                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                                if image.isFeatured {
+                                                    Text("Featured")
+                                                        .font(.caption2.weight(.semibold))
+                                                        .padding(.horizontal, 8)
+                                                        .padding(.vertical, 4)
+                                                        .foregroundStyle(AdminTheme.text)
+                                                        .background(Color.accentColor, in: Capsule())
+                                                        .padding(8)
+                                                }
+                                            }
+                                            Text(image.title)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(AdminTheme.text)
+                                                .lineLimit(1)
+                                            Text("\(image.location) · \(AdminDates.displayDay(image.date))")
+                                                .font(.caption)
+                                                .foregroundStyle(AdminTheme.text)
+                                                .lineLimit(1)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button("Edit") { draft = GalleryDraft(image: image) }
+                                        Button("Delete", role: .destructive) { deleteTarget = image }
+                                    }
                                 }
                             }
                         }
-                    }
-                    .swipeActions {
-                        Button("Edit") { draft = GalleryDraft(image: image) }
-                        Button("Delete", role: .destructive) { deleteTarget = image }
+                        .padding(16)
                     }
                 }
             }
             .refreshable { await load() }
         }
         .navigationTitle("Gallery")
+        .adminScreenBackground()
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                PhotosPicker(selection: $picker, matching: .images) {
+                    Image(systemName: "plus")
+                }
+                .disabled(isUploading)
+                .accessibilityLabel("Upload image")
+            }
+        }
         .sheet(item: $draft) { item in
             GalleryEditor(draft: item) {
                 draft = nil
@@ -70,15 +114,30 @@ struct GalleryView: View {
             }
             Button("Cancel", role: .cancel) { deleteTarget = nil }
         }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&images, key: SnapshotKey.gallery)
+            if !images.isEmpty { isLoading = false }
+            await load()
+        }
         .onChange(of: picker) { _, item in Task { await startUpload(item) } }
     }
 
     private func load() async {
+        CachedLoad.hydrateArray(&images, key: SnapshotKey.gallery)
         isLoading = images.isEmpty
-        do { images = try await session.api.get("/api/gallery") }
-        catch APIError.unauthorized { session.handleUnauthorized() }
-        catch let caught { error = caught.localizedDescription }
+        do {
+            images = try await session.api.get("/api/gallery")
+            SnapshotStore.save(images, key: SnapshotKey.gallery)
+            error = ""
+        } catch APIError.unauthorized {
+            session.handleUnauthorized()
+        } catch let caught {
+            if images.isEmpty {
+                error = caught.localizedDescription
+            } else {
+                error = caught.localizedDescription
+            }
+        }
         isLoading = false
     }
 
@@ -239,41 +298,45 @@ struct FilesView: View {
 
     var body: some View {
         List {
-            Button(isUploading ? "Uploading…" : "Upload file") { importer = true }
-                .disabled(isUploading)
             if isUploading {
-                HStack {
-                    ProgressView()
-                    Text("Saving the file, then you can rename or copy the link.")
-                        .foregroundStyle(.secondary)
-                }
+                AdminUploadStatus(message: "Saving the file, then you can rename or copy the link.")
             }
             if files.isEmpty && !isUploading {
-                AdminEmptyState(title: "No files yet", systemImage: "folder", message: "Upload a file to get a shareable link.")
-                    .listRowBackground(Color.clear)
+                AdminUnavailableState(
+                    title: "No files yet",
+                    systemImage: "folder",
+                    message: "Upload a file to get a shareable link."
+                ) {
+                    Button("Upload file") { importer = true }
+                        .adminGlassButton(prominent: true)
+                }
+                .listRowBackground(Color.clear)
             }
             ForEach(files) { file in
                 Button {
                     rename = file
                     newName = file.fileName
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(file.fileName).foregroundStyle(.primary)
-                        Text(shareURL(file)).font(.caption).foregroundStyle(.secondary)
-                        HStack {
-                            if let format = file.format, !format.isEmpty {
-                                Text(format.uppercased())
+                    HStack(spacing: 12) {
+                        AdminIconBadge(systemImage: "doc.fill", size: 36)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(file.fileName).foregroundStyle(AdminTheme.text)
+                            Text(shareURL(file)).font(.caption).foregroundStyle(AdminTheme.text)
+                            HStack {
+                                if let format = file.format, !format.isEmpty {
+                                    Text(format.uppercased())
+                                }
+                                if let bytes = file.bytes {
+                                    Text(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
+                                }
+                                if copiedID == file._id {
+                                    Text("Copied")
+                                        .foregroundStyle(AdminTheme.text)
+                                }
                             }
-                            if let bytes = file.bytes {
-                                Text(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
-                            }
-                            if copiedID == file._id {
-                                Text("Copied")
-                                    .foregroundStyle(.tint)
-                            }
+                            .font(.caption2)
+                            .foregroundStyle(AdminTheme.text)
                         }
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
                     }
                 }
                 .swipeActions {
@@ -288,6 +351,15 @@ struct FilesView: View {
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
         }
         .navigationTitle("Files")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Upload", systemImage: "plus") { importer = true }
+                    .disabled(isUploading)
+                    .accessibilityLabel("Upload file")
+            }
+        }
         .refreshable { await load() }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.item]) { result in
             Task { await upload(result) }
@@ -327,7 +399,10 @@ struct FilesView: View {
             }
             Button("Cancel", role: .cancel) { deleteTarget = nil }
         }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&files, key: SnapshotKey.files)
+            await load()
+        }
     }
 
     private func copy(_ file: SharedFile) {
@@ -341,9 +416,16 @@ struct FilesView: View {
     }
 
     private func load() async {
-        do { files = try await session.api.get("/api/files") }
-        catch APIError.unauthorized { session.handleUnauthorized() }
-        catch let caught { error = caught.localizedDescription }
+        CachedLoad.hydrateArray(&files, key: SnapshotKey.files)
+        do {
+            files = try await session.api.get("/api/files")
+            SnapshotStore.save(files, key: SnapshotKey.files)
+            error = ""
+        } catch APIError.unauthorized {
+            session.handleUnauthorized()
+        } catch let caught {
+            error = caught.localizedDescription
+        }
     }
 
     private func upload(_ result: Result<URL, Error>) async {
@@ -419,7 +501,12 @@ struct FileDetailsSheet: View {
             Form {
                 TextField("File name", text: $name)
                 LabeledContent("Link", value: shareURL)
-                Button("Copy share link", action: onCopy)
+                Button {
+                    onCopy()
+                } label: {
+                    Label("Copy share link", systemImage: "link")
+                }
+                .adminGlassButton(prominent: true)
             }
             .navigationTitle(title)
             .toolbar {
@@ -473,24 +560,38 @@ struct ExperienceView: View {
                 NavigationLink {
                     ExperienceGalleryView(company: company)
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(company.employer)
-                        Text(company.rolesLine)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        AdminIconBadge(systemImage: "briefcase.fill", tint: Color.accentColor, size: 36)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(company.employer)
+                            Text(company.rolesLine)
+                                .font(.caption)
+                                .foregroundStyle(AdminTheme.text)
+                        }
                     }
                 }
             }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
         }
         .navigationTitle("Experience")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&catalog, key: SnapshotKey.experienceCatalog)
+            await load()
+        }
     }
 
     private func load() async {
-        do { catalog = try await session.api.get("/api/experience") }
-        catch let caught { error = caught.localizedDescription }
+        CachedLoad.hydrateArray(&catalog, key: SnapshotKey.experienceCatalog)
+        do {
+            catalog = try await session.api.get("/api/experience")
+            SnapshotStore.save(catalog, key: SnapshotKey.experienceCatalog)
+            error = ""
+        } catch let caught {
+            error = caught.localizedDescription
+        }
     }
 }
 
@@ -507,49 +608,87 @@ struct ExperienceGalleryView: View {
     @State private var writeSlug = ""
 
     var body: some View {
-        List {
-            if !company.rolesLine.isEmpty {
-                Text(company.rolesLine)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .listRowBackground(Color.clear)
-            }
-            PhotosPicker(isUploading ? "Uploading…" : "Upload highlight", selection: $picker, matching: .images)
-                .disabled(isUploading)
-            if isUploading {
-                HStack {
-                    ProgressView()
-                    Text("Next you can add a caption before saving.")
-                        .foregroundStyle(.secondary)
-                }
-            }
+        Group {
             if images.isEmpty && !isUploading {
-                AdminEmptyState(title: "No highlights", systemImage: "photo", message: "Upload a highlight, then add an optional caption.")
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(images) { image in
-                Button { editing = image } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        RemoteImage(url: URL(string: image.imageUrl), maxPixel: 720)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 160)
-                            .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Text((image.caption?.isEmpty == false) ? image.caption! : "Add caption…")
+                VStack(spacing: 0) {
+                    if !company.rolesLine.isEmpty {
+                        Text(company.rolesLine)
                             .font(.subheadline)
-                            .foregroundStyle((image.caption?.isEmpty == false) ? Color.primary : Color.secondary)
+                            .foregroundStyle(AdminTheme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 8)
                     }
+                    Spacer()
+                    AdminUnavailableState(
+                        title: "No highlights",
+                        systemImage: "photo",
+                        message: "Upload a highlight, then add an optional caption."
+                    ) {
+                        PhotosPicker(selection: $picker, matching: .images) {
+                            Label("Upload highlight", systemImage: "photo.badge.plus")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(AdminTheme.text)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 12)
+                        }
+                        .adminGlassButton(prominent: true)
+                        .disabled(isUploading)
+                    }
+                    Spacer()
                 }
-                .swipeActions {
-                    Button("Edit") { editing = image }
-                    Button("Delete", role: .destructive) { deleteTarget = image }
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 20) {
+                        if !company.rolesLine.isEmpty {
+                            Text(company.rolesLine)
+                                .font(.subheadline)
+                                .foregroundStyle(AdminTheme.text)
+                        }
+                        if isUploading {
+                            AdminUploadStatus(message: "Next you can add a caption before saving.")
+                        }
+                        ForEach(images) { image in
+                            Button { editing = image } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    RemoteImage(url: URL(string: image.imageUrl), maxPixel: 720)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 200)
+                                        .clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    Text((image.caption?.isEmpty == false) ? image.caption! : "Add caption…")
+                                        .font(.subheadline)
+                                        .foregroundStyle(AdminTheme.text)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button("Edit") { editing = image }
+                                Button("Delete", role: .destructive) { deleteTarget = image }
+                            }
+                        }
+                        if !error.isEmpty { Text(error).foregroundStyle(.red) }
+                    }
+                    .padding(16)
                 }
             }
-            if !error.isEmpty { Text(error).foregroundStyle(.red) }
         }
         .navigationTitle(company.employer)
+        .adminScreenBackground()
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                PhotosPicker(selection: $picker, matching: .images) {
+                    Image(systemName: "plus")
+                }
+                .disabled(isUploading)
+                .accessibilityLabel("Upload highlight")
+            }
+        }
         .refreshable { await load() }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&images, key: SnapshotKey.experienceGallery(company.gallerySlug))
+            await load()
+        }
         .onChange(of: picker) { _, value in Task { await upload(value) } }
         .sheet(item: $pending) { draft in
             ExperienceCaptionEditor(
@@ -584,22 +723,42 @@ struct ExperienceGalleryView: View {
     }
 
     private func load() async {
+        CachedLoad.hydrateArray(&images, key: SnapshotKey.experienceGallery(company.gallerySlug))
         var merged: [ExperienceGalleryImage] = []
         var seen = Set<String>()
         var lastError: Error?
-        for slug in company.lookupSlugs {
-            let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? slug
-            do {
-                let batch: [ExperienceGalleryImage] = try await session.api.get("/api/experience/gallery?slug=\(encoded)")
-                for image in batch where seen.insert(image._id).inserted {
-                    merged.append(image)
+        let api = session.api
+        let slugs = company.lookupSlugs
+        await withTaskGroup(of: Result<[ExperienceGalleryImage], Error>.self) { group in
+            for slug in slugs {
+                group.addTask {
+                    let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? slug
+                    do {
+                        let batch: [ExperienceGalleryImage] = try await api.get("/api/experience/gallery?slug=\(encoded)")
+                        return .success(batch)
+                    } catch {
+                        return .failure(error)
+                    }
                 }
-            } catch {
-                lastError = error
+            }
+            for await result in group {
+                switch result {
+                case .success(let batch):
+                    for image in batch where seen.insert(image._id).inserted {
+                        merged.append(image)
+                    }
+                case .failure(let error):
+                    lastError = error
+                }
             }
         }
-        images = merged
-        if merged.isEmpty, let lastError {
+        if !merged.isEmpty || lastError == nil {
+            images = merged
+            SnapshotStore.save(merged, key: SnapshotKey.experienceGallery(company.gallerySlug))
+        }
+        if merged.isEmpty, images.isEmpty, let lastError {
+            error = lastError.localizedDescription
+        } else if merged.isEmpty, let lastError, !images.isEmpty {
             error = lastError.localizedDescription
         } else {
             error = ""
@@ -739,8 +898,15 @@ struct DocumentsList: View {
         List {
             if kind == .gist {
                 if gists.isEmpty && error.isEmpty {
-                    AdminEmptyState(title: "No gists yet", systemImage: "doc.text", message: "Create a markdown note to publish it.")
-                        .listRowBackground(Color.clear)
+                    AdminUnavailableState(
+                        title: "No gists yet",
+                        systemImage: "doc.text",
+                        message: "Create a markdown note to publish it."
+                    ) {
+                        Button("New gist") { creating = true }
+                            .adminGlassButton(prominent: true)
+                    }
+                    .listRowBackground(Color.clear)
                 }
                 ForEach(gists) { item in
                     NavigationLink(item.title) {
@@ -757,8 +923,15 @@ struct DocumentsList: View {
                 }
             } else {
                 if diagrams.isEmpty && error.isEmpty {
-                    AdminEmptyState(title: "No diagrams yet", systemImage: "point.3.connected.trianglepath.dotted", message: "Create a Mermaid diagram to publish it.")
-                        .listRowBackground(Color.clear)
+                    AdminUnavailableState(
+                        title: "No diagrams yet",
+                        systemImage: "point.3.connected.trianglepath.dotted",
+                        message: "Create a Mermaid diagram to publish it."
+                    ) {
+                        Button("New diagram") { creating = true }
+                            .adminGlassButton(prominent: true)
+                    }
+                    .listRowBackground(Color.clear)
                 }
                 ForEach(diagrams) { item in
                     NavigationLink(item.title) {
@@ -777,6 +950,8 @@ struct DocumentsList: View {
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
         }
         .navigationTitle(kind == .gist ? "Gists" : "Diagrams")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
         .toolbar {
             Button("New", systemImage: "plus") { creating = true }
@@ -809,13 +984,31 @@ struct DocumentsList: View {
                 deleteDiagram = nil
             }
         }
-        .task { await load() }
+        .task {
+            if kind == .gist {
+                CachedLoad.hydrateArray(&gists, key: SnapshotKey.gists)
+            } else {
+                CachedLoad.hydrateArray(&diagrams, key: SnapshotKey.diagrams)
+            }
+            await load()
+        }
     }
 
     private func load() async {
+        if kind == .gist {
+            CachedLoad.hydrateArray(&gists, key: SnapshotKey.gists)
+        } else {
+            CachedLoad.hydrateArray(&diagrams, key: SnapshotKey.diagrams)
+        }
         do {
-            if kind == .gist { gists = try await session.api.get("/api/gists") }
-            else { diagrams = try await session.api.get("/api/diagrams") }
+            if kind == .gist {
+                gists = try await session.api.get("/api/gists")
+                SnapshotStore.save(gists, key: SnapshotKey.gists)
+            } else {
+                diagrams = try await session.api.get("/api/diagrams")
+                SnapshotStore.save(diagrams, key: SnapshotKey.diagrams)
+            }
+            error = ""
         } catch let caught { error = caught.localizedDescription }
     }
 
@@ -876,10 +1069,12 @@ struct DocumentEditor: View {
                 .frame(minHeight: 280)
             if !slug.isEmpty {
                 Link("Open public page", destination: URL(string: session.api.baseURL + (kind == .gist ? "/gists/\(slug)" : "/diagrams/\(slug)"))!)
-                Button(copied ? "Copied" : "Copy share link") {
+                Button {
                     UIPasteboard.general.string = session.api.baseURL + (kind == .gist ? "/gists/\(slug)" : "/diagrams/\(slug)")
                     copied = true
                     AdminHaptics.success()
+                } label: {
+                    Label(copied ? "Copied" : "Copy share link", systemImage: copied ? "checkmark" : "link")
                 }
             }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }

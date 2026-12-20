@@ -6,17 +6,27 @@ struct HabitsView: View {
     @State private var analysis: HabitAnalysis?
     @State private var isLoading = true
     @State private var error = ""
+    @State private var refreshError = ""
     @State private var tab = 0
     @State private var showEditor = false
     @State private var editing: HabitListItem?
     @State private var selectedDay = 0
     @State private var hideDone = false
+    @State private var didNetworkLoad = false
     @State private var todayOverrides: [String: HabitMark] = [:]
     @State private var savingIDs: Set<String> = []
 
     var body: some View {
-        AsyncStateView(isLoading: isLoading, error: error, retry: { Task { await load() } }) {
+        AdminLoadGate(
+            isLoading: isLoading,
+            hasContent: payload != nil,
+            error: error,
+            retry: { Task { await load() } }
+        ) {
+            HabitsSkeleton()
+        } content: {
             VStack(spacing: 0) {
+                AdminRefreshBanner(message: refreshError)
                 Picker("Habits", selection: $tab) {
                     Text("Track").tag(0)
                     Text("List").tag(1)
@@ -32,6 +42,7 @@ struct HabitsView: View {
             }
         }
         .navigationTitle("Habits")
+        .adminScreenBackground()
         .toolbar {
             if tab == 1 {
                 Button("Add", systemImage: "plus") {
@@ -47,7 +58,10 @@ struct HabitsView: View {
                 Task { await load() }
             }
         }
-        .task { await load() }
+        .task {
+            hydrateFromCache()
+            await load()
+        }
     }
 
     private var week: HabitAnalysis? { payload?.week }
@@ -59,6 +73,11 @@ struct HabitsView: View {
 
     private var isTodaySelected: Bool {
         selectedDate == (payload?.today ?? AdminDates.today())
+    }
+
+    private var todayIndex: Int? {
+        guard let week else { return nil }
+        return week.days.firstIndex(of: payload?.today ?? AdminDates.today())
     }
 
     private var track: some View {
@@ -97,12 +116,13 @@ struct HabitsView: View {
                                 .accessibilityLabel("Hide completed habits")
                             Text("Hide done")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AdminTheme.text)
                         }
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
     }
 
@@ -114,14 +134,15 @@ struct HabitsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(isTodaySelected ? "Today" : AdminDates.weekdayShort(selectedDate))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                     Text(progressTitle(done: current.done, active: current.active))
-                        .font(.title3.weight(.semibold))
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(AdminTheme.text)
                 }
                 Spacer()
                 Text(AdminDates.displayDay(selectedDate))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(AdminTheme.text)
             }
             HStack(spacing: 6) {
                 ForEach(Array(week.days.enumerated()), id: \.offset) { index, day in
@@ -156,7 +177,7 @@ struct HabitsView: View {
             }
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AdminTheme.cardRadius, style: .continuous))
+        .adminContentCard()
     }
 
     private func habitRow(_ habit: HabitAnalysisRow, dayIndex: Int) -> some View {
@@ -169,14 +190,15 @@ struct HabitsView: View {
             HStack(spacing: 12) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(done ? Color.accentColor : Color.secondary)
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(done ? Color.accentColor : AdminTheme.text)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(AdminTheme.text)
                     if !isTodaySelected {
                         Text(done ? "Done" : "Missed")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
                 Spacer()
@@ -194,11 +216,17 @@ struct HabitsView: View {
         List {
             let habits = payload?.habits ?? []
             if habits.isEmpty {
-                AdminEmptyState(
+                AdminUnavailableState(
                     title: "No habits yet",
                     systemImage: "plus.circle",
                     message: "Add a habit and a date range to show it on Today."
-                )
+                ) {
+                    Button("Add habit") {
+                        editing = nil
+                        showEditor = true
+                    }
+                    .adminGlassButton(prominent: true)
+                }
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(habits) { habit in
@@ -208,10 +236,10 @@ struct HabitsView: View {
                         showEditor = true
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(habit.name).foregroundStyle(.primary)
+                            Text(habit.name).foregroundStyle(AdminTheme.text)
                             Text("\(AdminDates.displayDay(habit.startedOn)) → \(habit.endedOn.map(AdminDates.displayDay) ?? "ongoing")")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AdminTheme.text)
                         }
                     }
                     .swipeActions {
@@ -224,31 +252,66 @@ struct HabitsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
     }
 
     private var analysisView: some View {
         List {
-            if let analysis {
-                Section("Last 30 days") {
-                    LabeledContent("Rate", value: "\(Int((analysis.rate * 100).rounded()))%")
-                    LabeledContent("Current streak", value: "\(analysis.currentStreak)")
-                    LabeledContent("Best streak", value: "\(analysis.bestStreak)")
-                    LabeledContent("Perfect days", value: "\(analysis.perfectDays)/\(analysis.trackedDays)")
+            if analysis == nil {
+                Section {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                }
+            } else if let analysis {
+                Section {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        analysisStat("Rate", "\(Int((analysis.rate * 100).rounded()))%")
+                        analysisStat("Streak", "\(analysis.currentStreak)")
+                        analysisStat("Best", "\(analysis.bestStreak)")
+                        analysisStat("Perfect", "\(analysis.perfectDays)/\(analysis.trackedDays)")
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                    .listRowBackground(Color.clear)
+                } header: {
+                    Text("Last 30 days")
                 }
                 ForEach(analysis.habits) { habit in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(habit.name)
+                        HStack {
+                            Text(habit.name)
+                            Spacer()
+                            Text("\(Int((habit.rate * 100).rounded()))%")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AdminTheme.text)
+                        }
                         ProgressView(value: habit.rate)
+                            .tint(Color.accentColor)
                         Text("\(habit.done)/\(habit.active) · streak \(habit.currentStreak)")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                     .padding(.vertical, 4)
                 }
             }
         }
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
+    }
+
+    private func analysisStat(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(AdminTheme.text)
+            Text(value)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(AdminTheme.text)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func visibleHabits(_ week: HabitAnalysis) -> [HabitAnalysisRow] {
@@ -261,7 +324,7 @@ struct HabitsView: View {
     }
 
     private func mark(for habit: HabitAnalysisRow, dayIndex: Int) -> HabitMark {
-        if isTodaySelected, let override = todayOverrides[habit.id] { return override }
+        if dayIndex == todayIndex, let override = todayOverrides[habit.id] { return override }
         guard habit.marks.indices.contains(dayIndex) else { return .inactive }
         return habit.marks[dayIndex]
     }
@@ -284,20 +347,65 @@ struct HabitsView: View {
         return "\(done) of \(active) done"
     }
 
+    private func hydrateFromCache() {
+        LaunchPrefetch.shared.hydrateFromDisk()
+        if payload == nil {
+            payload = LaunchPrefetch.shared.habitsPayload
+                ?? SnapshotStore.load(HabitsPayload.self, key: SnapshotKey.habitsPayload)
+        }
+        if analysis == nil {
+            analysis = LaunchPrefetch.shared.habitsAnalysis
+                ?? payload?.analysis
+                ?? SnapshotStore.load(HabitAnalysis.self, key: SnapshotKey.habitsAnalysis)
+        }
+        if payload != nil {
+            isLoading = false
+            selectLatestDay()
+        }
+    }
+
+    private func selectLatestDay() {
+        if let days = payload?.week.days, !days.isEmpty {
+            selectedDay = days.count - 1
+        }
+    }
+
+    private func applyHabits(_ payload: HabitsPayload) {
+        self.payload = payload
+        analysis = payload.analysis
+        todayOverrides = [:]
+        selectLatestDay()
+        SnapshotStore.save(payload, key: SnapshotKey.habitsPayload)
+        SnapshotStore.save(payload.analysis, key: SnapshotKey.habitsAnalysis)
+    }
+
     private func load() async {
+        hydrateFromCache()
         isLoading = payload == nil
         error = ""
+        refreshError = ""
         do {
-            payload = try await session.api.get("/api/habits")
-            analysis = try await session.api.get("/api/habits/analysis")
-            todayOverrides = [:]
-            if let days = payload?.week.days, !days.isEmpty {
-                selectedDay = days.count - 1
+            if !didNetworkLoad {
+                await LaunchPrefetch.shared.waitForHabits()
+                if let prefetched = LaunchPrefetch.shared.habitsPayload {
+                    applyHabits(prefetched)
+                    didNetworkLoad = true
+                    isLoading = false
+                    return
+                }
             }
+
+            let freshPayload: HabitsPayload = try await session.api.get("/api/habits")
+            applyHabits(freshPayload)
+            didNetworkLoad = true
         } catch APIError.unauthorized {
             session.handleUnauthorized()
         } catch {
-            self.error = error.localizedDescription
+            if payload == nil {
+                self.error = error.localizedDescription
+            } else {
+                refreshError = error.localizedDescription
+            }
         }
         isLoading = false
     }

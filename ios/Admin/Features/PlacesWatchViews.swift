@@ -10,23 +10,46 @@ struct PlacesView: View {
     @State private var editing: VisitedPlace?
 
     var body: some View {
-        AsyncStateView(isLoading: isLoading, error: error, retry: { Task { await load() } }) {
+        AdminLoadGate(
+            isLoading: isLoading,
+            hasContent: !places.isEmpty,
+            error: error,
+            retry: { Task { await load() } }
+        ) {
+            AdminListSkeleton(label: "Loading places")
+        } content: {
             List {
+                if !error.isEmpty && !places.isEmpty {
+                    Text(error).foregroundStyle(AdminTheme.text)
+                }
                 if places.isEmpty {
-                    AdminEmptyState(title: "No places yet", systemImage: "mappin.and.ellipse", message: "Add a visited place to pin it on the map.")
-                        .listRowBackground(Color.clear)
+                    AdminUnavailableState(
+                        title: "No places yet",
+                        systemImage: "mappin.and.ellipse",
+                        message: "Add a visited place to pin it on the map."
+                    ) {
+                        Button("Add place") {
+                            editing = nil
+                            showEditor = true
+                        }
+                        .adminGlassButton(prominent: true)
+                    }
+                    .listRowBackground(Color.clear)
                 }
                 ForEach(places) { place in
                     Button {
                         editing = place
                         showEditor = true
                     } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(place.name).foregroundStyle(.primary)
-                            Text(place.location).font(.caption).foregroundStyle(.secondary)
-                            Text(AdminDates.displayDay(place.visitedAt))
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                        HStack(spacing: 12) {
+                            AdminIconBadge(systemImage: "mappin.circle.fill", size: 36)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(place.name).foregroundStyle(AdminTheme.text)
+                                Text(place.location).font(.caption).foregroundStyle(AdminTheme.text)
+                                Text(AdminDates.displayDay(place.visitedAt))
+                                    .font(.caption2)
+                                    .foregroundStyle(AdminTheme.text)
+                            }
                         }
                     }
                     .swipeActions {
@@ -34,9 +57,11 @@ struct PlacesView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .refreshable { await load() }
         }
         .navigationTitle("Places")
+        .adminScreenBackground()
         .toolbar {
             Button("Add", systemImage: "plus") {
                 editing = nil
@@ -50,15 +75,25 @@ struct PlacesView: View {
                 Task { await load() }
             }
         }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&places, key: SnapshotKey.places)
+            if !places.isEmpty { isLoading = false }
+            await load()
+        }
     }
 
     private func load() async {
+        CachedLoad.hydrateArray(&places, key: SnapshotKey.places)
         isLoading = places.isEmpty
         error = ""
-        do { places = try await session.api.get("/api/places") }
-        catch APIError.unauthorized { session.handleUnauthorized() }
-        catch { self.error = error.localizedDescription }
+        do {
+            places = try await session.api.get("/api/places")
+            SnapshotStore.save(places, key: SnapshotKey.places)
+        } catch APIError.unauthorized {
+            session.handleUnauthorized()
+        } catch let caught {
+            error = caught.localizedDescription
+        }
         isLoading = false
     }
 
@@ -91,7 +126,12 @@ struct PlaceEditor: View {
                 DatePicker("Visited", selection: $visitedAt, displayedComponents: .date)
                 TextField("Latitude", text: $latitude).keyboardType(.decimalPad)
                 TextField("Longitude", text: $longitude).keyboardType(.decimalPad)
-                Button("Use current location") { location.request() }
+                Button {
+                    location.request()
+                } label: {
+                    Label("Use current location", systemImage: "location.fill")
+                }
+                .adminGlassButton()
                 TextField("Location name", text: $locationName)
                 TextField("Short note", text: $note)
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
@@ -184,8 +224,18 @@ struct WatchView: View {
     }
 
     var body: some View {
-        AsyncStateView(isLoading: isLoading, error: error, retry: { Task { await load() } }) {
+        AdminLoadGate(
+            isLoading: isLoading,
+            hasContent: !items.isEmpty,
+            error: error,
+            retry: { Task { await load() } }
+        ) {
+            AdminListSkeleton(label: "Loading watch list")
+        } content: {
             List {
+                if !error.isEmpty && !items.isEmpty {
+                    Text(error).foregroundStyle(AdminTheme.text)
+                }
                 Section {
                     Picker("Filter", selection: $theatreOnly) {
                         Text("All (\(items.count))").tag(false)
@@ -199,11 +249,16 @@ struct WatchView: View {
 
                 Section("Watched") {
                     if visibleItems.isEmpty {
-                        AdminEmptyState(
+                        AdminUnavailableState(
                             title: theatreOnly ? "No theatre titles yet" : "Nothing logged yet",
                             systemImage: "film",
                             message: theatreOnly ? "Mark a title as watched in a theatre to see it here." : "Search TMDB and add a movie or series."
-                        )
+                        ) {
+                            if !theatreOnly {
+                                Button("Add title") { adding = true }
+                                    .adminGlassButton(prominent: true)
+                            }
+                        }
                         .listRowBackground(Color.clear)
                     }
                     ForEach(listedItems) { item in
@@ -221,11 +276,14 @@ struct WatchView: View {
                         Button(showAll ? "Show less" : "Show \(visibleItems.count - recentLimit) older titles") {
                             showAll.toggle()
                         }
+                        .font(.subheadline.weight(.semibold))
                     }
                 }
             }
         }
         .navigationTitle("Watch")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
         .toolbar {
             Button("Add", systemImage: "plus") { adding = true }
                 .accessibilityLabel("Add title")
@@ -253,7 +311,11 @@ struct WatchView: View {
                 Text("This removes \"\(deleteTarget.title)\" from your watch list.")
             }
         }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&items, key: SnapshotKey.watch)
+            if !items.isEmpty { isLoading = false }
+            await load()
+        }
         .onChange(of: theatreOnly) { _, _ in showAll = false }
     }
 
@@ -263,10 +325,10 @@ struct WatchView: View {
                 .frame(width: 42, height: 62)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).foregroundStyle(.primary)
+                Text(item.title).foregroundStyle(AdminTheme.text)
                 Text(watchMeta(item))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AdminTheme.text)
             }
         }
     }
@@ -287,10 +349,17 @@ struct WatchView: View {
     }
 
     private func load() async {
+        CachedLoad.hydrateArray(&items, key: SnapshotKey.watch)
         isLoading = items.isEmpty
-        do { items = try await session.api.get("/api/watch") }
-        catch APIError.unauthorized { session.handleUnauthorized() }
-        catch let caught { error = caught.localizedDescription }
+        do {
+            items = try await session.api.get("/api/watch")
+            SnapshotStore.save(items, key: SnapshotKey.watch)
+            error = ""
+        } catch APIError.unauthorized {
+            session.handleUnauthorized()
+        } catch let caught {
+            error = caught.localizedDescription
+        }
         isLoading = false
     }
 
@@ -329,7 +398,7 @@ struct WatchAddSheet: View {
                         }
                     Text(isSearching ? "Searching TMDB…" : searchStatus)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                     ForEach(results) { result in
                         let key = "\(result.mediaType)-\(result.tmdbId)"
                         let alreadySaved = savedKeys.contains(key)
@@ -341,14 +410,14 @@ struct WatchAddSheet: View {
                                     .frame(width: 42, height: 62)
                                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(result.title).foregroundStyle(.primary)
+                                    Text(result.title).foregroundStyle(AdminTheme.text)
                                     Text([
                                         result.mediaType == "tv" ? "Series" : "Movie",
                                         result.year,
                                         alreadySaved ? "Already added" : nil,
                                     ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(AdminTheme.text)
                                 }
                                 Spacer()
                                 if selected?.id == result.id {
@@ -455,13 +524,13 @@ struct WatchEditor: View {
                                 AdminDates.displayRuntime(item.runtime),
                             ].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                         }
                     }
                     if !item.overview.isEmpty {
                         Text(item.overview)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
                 DatePicker("Watched", selection: $month, displayedComponents: .date)

@@ -2,7 +2,7 @@
 
 Native SwiftUI client for the portfolio admin portal. This is a separate Xcode build. It is not compiled by `pnpm build` or Vercel.
 
-The app always talks to `https://chahatkesh.me`, including when you run it locally.
+The app always talks to `https://www.chahatkesh.me`, including when you run it locally.
 
 ## Install on your iPhone without the App Store
 
@@ -30,7 +30,7 @@ A paid membership is only needed for TestFlight, App Store distribution, or a lo
 ### Keep storage small
 
 - Use the Release scheme for daily use. Debug builds keep extra runtime checks and feel heavier.
-- The app caches only a few megabytes of thumbnails in memory. Full photos stay on the server.
+- The app keeps the last habits, gym, and library lists on disk so screens can open immediately, then refreshes from the server. Thumbnails are cached on disk as well. Full photos stay on the server.
 - To clear leftover data: delete the app from the Home Screen, then install again from Xcode.
 - Xcode itself uses Mac disk space for Derived Data. That does not live on the iPhone.
 

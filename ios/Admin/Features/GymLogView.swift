@@ -35,19 +35,19 @@ struct GymLogView: View {
     @State private var formOpen = true
     @State private var isLoading = true
     @State private var error = ""
+    @State private var refreshError = ""
     @State private var message = ""
     @State private var showAllSessions = false
     @State private var showPicker = false
     @State private var pending: GymLogConfirm?
     @State private var isSaving = false
     @State private var didHydrate = false
+    @State private var didNetworkLoad = false
 
     private var today: String { AdminDates.today() }
     private var current: WorkoutSession? { workouts.first { $0.date == selectedDate } }
     private var isToday: Bool { selectedDate == today }
-    private var isFuture: Bool { selectedDate > today }
-    private var canCreate: Bool { !isFuture && (isToday || current != nil) }
-    private var isPastEmpty: Bool { selectedDate < today && current == nil }
+    private var canCreate: Bool { isToday || current != nil }
     private var isEditingSession: Bool { current != nil && current?.isRestDay != true }
     private var hasChanges: Bool {
         baseline != GymDraftSnapshot(duration: duration, groups: groups, exercises: exercises)
@@ -60,11 +60,23 @@ struct GymLogView: View {
     }
 
     var body: some View {
-        AsyncStateView(isLoading: isLoading, error: error, retry: { Task { await load() } }) {
+        AdminLoadGate(
+            isLoading: isLoading,
+            hasContent: !workouts.isEmpty || didHydrate,
+            error: error,
+            retry: { Task { await load() } }
+        ) {
+            GymLogSkeleton()
+        } content: {
             List {
-                dateSection
+                if !refreshError.isEmpty {
+                    Text(refreshError).foregroundStyle(AdminTheme.text)
+                }
+                if !isToday {
+                    pastSessionBanner
+                }
                 if !message.isEmpty {
-                    Text(message).foregroundStyle(.secondary)
+                    Text(message).foregroundStyle(AdminTheme.text)
                 }
                 if !error.isEmpty && !isLoading {
                     Text(error).foregroundStyle(.red)
@@ -72,9 +84,6 @@ struct GymLogView: View {
 
                 if !formOpen, let current {
                     summarySection(current)
-                } else if isPastEmpty {
-                    Text("No session this day.")
-                        .foregroundStyle(.secondary)
                 } else if canCreate {
                     editorSections
                 }
@@ -82,14 +91,30 @@ struct GymLogView: View {
                 recentSessions
             }
             .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .adminScreenBackground()
             .safeAreaInset(edge: .bottom) {
-                if formOpen && canCreate && !isPastEmpty {
+                if formOpen && canCreate {
                     saveBar
+                }
+            }
+            .toolbar {
+                if formOpen && canCreate {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Search", systemImage: "magnifyingglass") {
+                            showPicker = true
+                        }
+                        .disabled(isSaving)
+                        .accessibilityLabel("Search exercises")
+                    }
                 }
             }
         }
         .refreshable { await load() }
-        .task { await load() }
+        .task {
+            hydrateFromCache()
+            await load()
+        }
         .sheet(isPresented: $showPicker) {
             GymExercisePicker(
                 catalog: catalog,
@@ -115,62 +140,21 @@ struct GymLogView: View {
         }
     }
 
-    private var dateSection: some View {
+    private var pastSessionBanner: some View {
         Section {
-            HStack(spacing: 8) {
-                Button {
-                    requestDate(AdminDates.shiftDay(selectedDate, by: -1))
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .frame(width: 32, height: 32)
-                }
-                .disabled(isSaving)
-                .accessibilityLabel("Previous day")
-
-                DatePicker(
-                    isToday ? "Today" : AdminDates.displayDay(selectedDate),
-                    selection: Binding(
-                        get: { AdminDates.parseDay(selectedDate) },
-                        set: { requestDate(AdminDates.isoDay($0)) }
-                    ),
-                    in: ...AdminDates.parseDay(today),
-                    displayedComponents: .date
-                )
-                .labelsHidden()
-                .disabled(isSaving)
-
-                Spacer()
-
-                if !isToday {
-                    Button("Today") { requestDate(today) }
-                        .font(.subheadline)
-                        .disabled(isSaving)
-                }
-
-                Button {
-                    requestDate(AdminDates.shiftDay(selectedDate, by: 1))
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .frame(width: 32, height: 32)
-                }
-                .disabled(isSaving || isToday)
-                .accessibilityLabel("Next day")
-            }
-
-            HStack {
-                Text(isToday ? "Today" : AdminDates.displayDay(selectedDate))
-                    .font(.headline)
-                Spacer()
-                if current != nil && formOpen {
-                    Text("Editing")
+            HStack(spacing: 12) {
+                AdminIconBadge(systemImage: "calendar", size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Editing \(AdminDates.displayDay(selectedDate))")
+                        .font(.subheadline.weight(.semibold))
+                    Text("New sessions can only be logged today.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                 }
-                if formOpen && hasChanges {
-                    Text("Unsaved")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                Spacer()
+                Button("Today") { requestDate(today) }
+                    .font(.subheadline.weight(.semibold))
+                    .disabled(isSaving)
             }
         }
     }
@@ -186,38 +170,26 @@ struct GymLogView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(group.tint)
+                                .fill(selected ? Color.white : group.tint)
                                 .frame(width: 7, height: 7)
-                                .opacity(selected ? 1 : 0.4)
+                                .opacity(selected ? 1 : 0.7)
                             Text(group.label)
                                 .font(.subheadline.weight(.medium))
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .foregroundStyle(selected ? group.tint : Color.secondary)
+                        .foregroundStyle(AdminTheme.text)
                         .background(
-                            selected ? group.tint.opacity(0.14) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            selected ? group.tint : group.tint.opacity(0.12),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                         )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(selected ? group.tint.opacity(0.4) : Color.secondary.opacity(0.18), lineWidth: 1)
-                        }
                     }
                     .buttonStyle(.plain)
                     .disabled(isSaving)
                 }
             }
             .padding(.vertical, 4)
-        }
-
-        if groups.isEmpty {
-            Section {
-                Text("Select a muscle group, then tap an exercise. Last weights fill in automatically.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
         }
 
         ForEach(MuscleGroup.allCases.filter { groups.contains($0.rawValue) }) { group in
@@ -236,7 +208,7 @@ struct GymLogView: View {
 
                 if groupCatalog.isEmpty {
                     Text("No exercises in this group yet. Add them in Exercises.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                 } else {
                     FlowExerciseChips(
                         items: groupCatalog,
@@ -253,19 +225,10 @@ struct GymLogView: View {
                     Text(group.label)
                     if !groupExercises.isEmpty {
                         Text("\(groupExercises.count)")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
             }
-        }
-
-        Section {
-            Button {
-                showPicker = true
-            } label: {
-                Label("Search exercises", systemImage: "magnifyingglass")
-            }
-            .disabled(isSaving)
         }
 
         Section("Duration") {
@@ -280,14 +243,11 @@ struct GymLogView: View {
                         .font(.subheadline.weight(.medium))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .foregroundStyle(duration == preset ? Color.primary : Color.secondary)
+                        .foregroundStyle(AdminTheme.text)
                         .background(
-                            duration == preset ? Color.primary.opacity(0.08) : Color.clear,
+                            duration == preset ? Color.accentColor : Color.accentColor.opacity(0.12),
                             in: Capsule()
                         )
-                        .overlay {
-                            Capsule().stroke(Color.secondary.opacity(0.18), lineWidth: 1)
-                        }
                         .disabled(isSaving)
                     }
                 }
@@ -300,7 +260,7 @@ struct GymLogView: View {
     private var saveBar: some View {
         HStack(spacing: 12) {
             Button("Rest day") { requestRestDay() }
-                .foregroundStyle(gymRestDayColor)
+                .foregroundStyle(AdminTheme.text)
                 .disabled(isSaving || !canCreate)
 
             Spacer()
@@ -319,12 +279,10 @@ struct GymLogView: View {
             Button(isSaving ? "Saving…" : (isEditingSession ? "Update" : "Log session")) {
                 Task { await save() }
             }
-            .buttonStyle(.borderedProminent)
+            .adminGlassButton(prominent: true)
             .disabled(!canSave)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .adminFloatingBar()
     }
 
     @ViewBuilder
@@ -350,20 +308,21 @@ struct GymLogView: View {
                                     .font(.caption.weight(.medium))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(group.tint.opacity(0.14), in: Capsule())
+                                    .foregroundStyle(.white)
+                                    .background(group.tint, in: Capsule())
                             }
                         }
                     }
                     Text(sessionSubtitle(workout))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                     ForEach(workout.exercises) { exercise in
                         HStack {
                             Text(exercise.name)
                             Spacer()
                             Text(exerciseSummary(exercise))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AdminTheme.text)
                         }
                     }
                     HStack {
@@ -381,19 +340,26 @@ struct GymLogView: View {
         Section("Recent sessions") {
             if workouts.isEmpty {
                 Text("No sessions logged yet.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AdminTheme.text)
             } else {
                 let visible = showAllSessions ? workouts : Array(workouts.prefix(gymRecentSessionLimit))
                 ForEach(visible) { workout in
                     Button {
                         requestDate(workout.date)
                     } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(AdminDates.displayDay(workout.date))
-                                .foregroundStyle(.primary)
-                            Text(sessionSubtitle(workout))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: 12) {
+                            AdminIconBadge(
+                                systemImage: workout.isRestDay == true ? "moon.fill" : "dumbbell.fill",
+                                tint: Color.accentColor,
+                                size: 34
+                            )
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(workout.date == today ? "Today" : AdminDates.displayDay(workout.date))
+                                    .foregroundStyle(AdminTheme.text)
+                                Text(sessionSubtitle(workout))
+                                    .font(.caption)
+                                    .foregroundStyle(AdminTheme.text)
+                            }
                         }
                     }
                     .swipeActions {
@@ -405,6 +371,7 @@ struct GymLogView: View {
                     Button(showAllSessions ? "Show less" : "Show \(workouts.count - gymRecentSessionLimit) older sessions") {
                         showAllSessions.toggle()
                     }
+                    .font(.subheadline.weight(.semibold))
                 }
             }
         }
@@ -419,7 +386,7 @@ struct GymLogView: View {
                     if let last = lastPerformedLabel(historyByName[exercise.wrappedValue.name]) {
                         Button("Last: \(last)") { applyLast(to: exercise) }
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
                 Spacer()
@@ -464,7 +431,7 @@ struct GymLogView: View {
                         HStack {
                             Text("Set \(index + 1)")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AdminTheme.text)
                                 .frame(width: 44, alignment: .leading)
                             TextField("Reps", value: setBinding(exercise, index: index, keyPath: \.reps), format: .number)
                                 .keyboardType(.decimalPad)
@@ -476,7 +443,7 @@ struct GymLogView: View {
                                 Image(systemName: "minus.circle")
                             }
                             .disabled(details.count <= 1)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                         }
                     }
                     if details.count < gymMaxSets {
@@ -485,7 +452,7 @@ struct GymLogView: View {
                     } else {
                         Text("Max \(gymMaxSets) sets per exercise.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 } else {
                     HStack {
@@ -504,7 +471,7 @@ struct GymLogView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AdminTheme.text)
             TextField(title, value: value, format: .number)
                 .keyboardType(.decimalPad)
                 .textFieldStyle(.roundedBorder)
@@ -538,7 +505,7 @@ struct GymLogView: View {
             if current != nil { return "This replaces the logged workout for this date with a rest day." }
             return "This discards the current draft and logs a rest day instead."
         case .navigate:
-            return "You have unsaved edits for \(isToday ? "today" : AdminDates.displayDay(selectedDate)). Switching days will lose them."
+            return "You have unsaved edits for \(isToday ? "today" : AdminDates.displayDay(selectedDate)). Opening another session will lose them."
         case .deselect(let group):
             let count = exercises.filter { $0.group == group }.count
             return "This also removes \(count) exercise\(count == 1 ? "" : "s") from that group."
@@ -551,6 +518,7 @@ struct GymLogView: View {
 
     private func requestDate(_ next: String) {
         guard !next.isEmpty, next != selectedDate, next <= today else { return }
+        if next != today && workouts.first(where: { $0.date == next }) == nil { return }
         if formOpen && hasChanges {
             pending = .navigate(next)
             return
@@ -618,13 +586,71 @@ struct GymLogView: View {
         }
     }
 
+    private func hydrateFromCache() {
+        LaunchPrefetch.shared.hydrateFromDisk()
+        if workouts.isEmpty {
+            workouts = LaunchPrefetch.shared.gymWorkouts
+                ?? SnapshotStore.load([WorkoutSession].self, key: SnapshotKey.gymWorkouts)
+                ?? []
+        }
+        if catalog.isEmpty {
+            catalog = LaunchPrefetch.shared.gymCatalog
+                ?? SnapshotStore.load([GymExercise].self, key: SnapshotKey.gymCatalog)
+                ?? []
+        }
+        if history.isEmpty {
+            history = LaunchPrefetch.shared.gymHistory
+                ?? SnapshotStore.load([ExerciseHistoryEntry].self, key: SnapshotKey.gymHistory)
+                ?? []
+        }
+        if !workouts.isEmpty || !catalog.isEmpty {
+            isLoading = false
+            if !didHydrate {
+                applyCurrent(resetForm: true)
+                didHydrate = true
+            }
+        }
+    }
+
+    private func persistGymCache() {
+        SnapshotStore.save(workouts, key: SnapshotKey.gymWorkouts)
+        SnapshotStore.save(catalog, key: SnapshotKey.gymCatalog)
+        SnapshotStore.save(history, key: SnapshotKey.gymHistory)
+    }
+
     private func load() async {
-        isLoading = workouts.isEmpty
+        hydrateFromCache()
+        isLoading = workouts.isEmpty && catalog.isEmpty
         error = ""
+        refreshError = ""
         do {
-            workouts = try await session.api.get("/api/gym")
-            catalog = try await session.api.get("/api/gym/exercises")
-            history = try await session.api.get("/api/gym/exercise-history")
+            if !didNetworkLoad {
+                await LaunchPrefetch.shared.waitForGym()
+                if let cachedWorkouts = LaunchPrefetch.shared.gymWorkouts,
+                   LaunchPrefetch.shared.gymCatalog != nil,
+                   LaunchPrefetch.shared.gymHistory != nil {
+                    workouts = cachedWorkouts
+                    catalog = LaunchPrefetch.shared.gymCatalog ?? catalog
+                    history = LaunchPrefetch.shared.gymHistory ?? history
+                    persistGymCache()
+                    if !didHydrate || !formOpen {
+                        applyCurrent(resetForm: true)
+                        didHydrate = true
+                    }
+                    didNetworkLoad = true
+                    isLoading = false
+                    return
+                }
+            }
+
+            async let workoutsRequest: [WorkoutSession] = session.api.get("/api/gym")
+            async let catalogRequest: [GymExercise] = session.api.get("/api/gym/exercises")
+            async let historyRequest: [ExerciseHistoryEntry] = session.api.get("/api/gym/exercise-history")
+            workouts = try await workoutsRequest
+            catalog = try await catalogRequest
+            history = try await historyRequest
+            persistGymCache()
+            didNetworkLoad = true
             if !didHydrate || !formOpen {
                 applyCurrent(resetForm: true)
                 didHydrate = true
@@ -632,7 +658,11 @@ struct GymLogView: View {
         } catch APIError.unauthorized {
             session.handleUnauthorized()
         } catch {
-            self.error = error.localizedDescription
+            if workouts.isEmpty && catalog.isEmpty {
+                self.error = error.localizedDescription
+            } else {
+                refreshError = error.localizedDescription
+            }
         }
         isLoading = false
     }
@@ -864,6 +894,7 @@ struct GymLogView: View {
             try await session.api.sendAction("/api/gym/\(workout._id)", method: "DELETE")
             pending = nil
             if workout.date == selectedDate {
+                selectedDate = today
                 formOpen = false
             }
             await load()
@@ -958,17 +989,16 @@ private struct FlowExerciseChips: View {
                     if let last = lastLabel(item), !added {
                         Text(last)
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .foregroundStyle(added ? Color.secondary : Color.primary)
-                .background(Color.primary.opacity(added ? 0.03 : 0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.secondary.opacity(0.16), lineWidth: 1)
-                }
+                .foregroundStyle(AdminTheme.text)
+                .background(
+                    added ? Color.secondary.opacity(0.08) : Color.accentColor.opacity(0.10),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
             }
             .buttonStyle(.plain)
             .disabled(disabled || added)
@@ -1023,7 +1053,7 @@ private struct GymExercisePicker: View {
             List {
                 if visibleGroups.isEmpty {
                     Text(query.isEmpty ? "No exercises in the catalog yet." : "No matching exercises.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AdminTheme.text)
                 }
                 ForEach(visibleGroups) { group in
                     Section(group.label) {
@@ -1035,17 +1065,17 @@ private struct GymExercisePicker: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.name)
-                                            .foregroundStyle(added ? Color.secondary : Color.primary)
+                                            .foregroundStyle(AdminTheme.text)
                                         if let last = lastLabel(historyByName[item.name]), !added {
                                             Text("Last: \(last)")
                                                 .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(AdminTheme.text)
                                         }
                                     }
                                     Spacer()
                                     if added {
                                         Image(systemName: "checkmark")
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(AdminTheme.text)
                                     }
                                 }
                             }

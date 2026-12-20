@@ -36,7 +36,6 @@ export const API_ROUTES = {
   AUTH_SESSION: "/api/auth/session",
   AUTH_LOGOUT: "/api/auth/logout",
   HABITS: "/api/habits",
-  HABITS_ANALYSIS: "/api/habits/analysis",
   HABIT_BY_ID: (id: string) => `/api/habits/${encodeURIComponent(id)}`,
   HABIT_CHECK: (id: string) => `/api/habits/${encodeURIComponent(id)}/check`,
   UPLOADS_SIGN: "/api/uploads/sign",

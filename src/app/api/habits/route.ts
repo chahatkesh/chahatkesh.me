@@ -1,53 +1,27 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "~/lib/auth";
-import { todayGymDate } from "~/lib/gym";
-import { buildHabitAnalysis } from "~/lib/habit-analysis";
-import { getHabitHistory, ensureGymHabit } from "~/lib/habit-data";
+import { getHabitsAdminPayload } from "~/lib/habit-data";
 import { applyHabitChange, createHabitSchema } from "~/lib/habit-mutations";
-import { habitEndedOn, isGymHabit } from "~/lib/habits";
-import dbConnect from "~/lib/mongodb";
-import Habit from "~/models/habit";
 
 export async function GET() {
   const auth = await requireAuth();
   if (!auth.authenticated) return auth.response;
 
   try {
-    const today = todayGymDate();
-    const history = await getHabitHistory(auth.session.userId, today, 7);
-    const week = buildHabitAnalysis(history);
-
-    if (!(await dbConnect())) {
-      return NextResponse.json(
-        { success: false, error: "Database unavailable. Please try again." },
-        { status: 503 },
-      );
-    }
-    await ensureGymHabit(auth.session.userId);
-
-    const records = await Habit.find({ owner: auth.session.userId })
-      .sort({ startedOn: -1, _id: 1 })
-      .lean();
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        today,
-        week,
-        habits: records.map((habit) => ({
-          id: habit._id.toString(),
-          name: habit.name,
-          startedOn: habit.startedOn,
-          endedOn: habitEndedOn(habit),
-          locked: isGymHabit(habit),
-        })),
-      },
-    });
+    const data = await getHabitsAdminPayload(auth.session.userId);
+    return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error("Error fetching habits:", error);
+    const unavailable =
+      error instanceof Error && error.message === "Database unavailable";
     return NextResponse.json(
-      { success: false, error: "Failed to fetch habits" },
-      { status: 500 },
+      {
+        success: false,
+        error: unavailable
+          ? "Database unavailable. Please try again."
+          : "Failed to fetch habits",
+      },
+      { status: unavailable ? 503 : 500 },
     );
   }
 }

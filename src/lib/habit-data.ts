@@ -1,6 +1,10 @@
-import { toUtcDayStart } from "~/lib/gym";
-import { analysisStart } from "~/lib/habit-analysis";
-import { GYM_HABIT_START } from "~/lib/habits";
+import { todayGymDate, toUtcDayStart } from "~/lib/gym";
+import {
+  analysisStart,
+  buildHabitAnalysis,
+  visibleHabitAnalysis,
+} from "~/lib/habit-analysis";
+import { GYM_HABIT_START, habitEndedOn, isGymHabit } from "~/lib/habits";
 import dbConnect from "~/lib/mongodb";
 import Habit from "~/models/habit";
 import Workout from "~/models/workout";
@@ -46,5 +50,36 @@ export async function getHabitHistory(
     workouts,
     from,
     today,
+  };
+}
+
+export async function getHabitsAdminPayload(owner: string) {
+  const today = todayGymDate();
+  const history = await getHabitHistory(owner, today);
+  const week = buildHabitAnalysis({
+    ...history,
+    from: analysisStart(history.habits, today, 7),
+  });
+
+  if (!(await dbConnect())) {
+    throw new Error("Database unavailable");
+  }
+  await ensureGymHabit(owner);
+
+  const records = await Habit.find({ owner })
+    .sort({ startedOn: -1, _id: 1 })
+    .lean();
+
+  return {
+    today,
+    week,
+    habits: records.map((habit) => ({
+      id: habit._id.toString(),
+      name: habit.name,
+      startedOn: habit.startedOn,
+      endedOn: habitEndedOn(habit),
+      locked: isGymHabit(habit),
+    })),
+    analysis: visibleHabitAnalysis(history, today),
   };
 }

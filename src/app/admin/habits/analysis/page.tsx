@@ -2,11 +2,9 @@ import { notFound } from "next/navigation";
 import { AdminPageHeader, HabitsAdminNav } from "~/components/admin";
 import { getSession } from "~/lib/auth";
 import { todayGymDate } from "~/lib/gym";
-import { analysisStart, buildHabitAnalysis } from "~/lib/habit-analysis";
+import { visibleHabitAnalysis } from "~/lib/habit-analysis";
 import { getHabitHistory } from "~/lib/habit-data";
 import { HabitAnalysisView } from "./habit-analysis";
-
-const ANALYSIS_DAYS = 30;
 
 const BREADCRUMBS = [
   { name: "Admin", url: "/admin" },
@@ -19,13 +17,10 @@ export default async function HabitAnalysisPage() {
   if (!session) notFound();
 
   const today = todayGymDate();
-  const history = await getHabitHistory(session.userId, today);
-  const earliest = analysisStart(history.habits, today, ANALYSIS_DAYS);
-  // Keep lifetime rates and streaks, but only send the visible history.
-  const all = buildHabitAnalysis({
-    ...history,
-    from: history.from < earliest ? history.from : earliest,
-  });
+  const analysis = visibleHabitAnalysis(
+    await getHabitHistory(session.userId, today),
+    today,
+  );
 
   return (
     <div className="space-y-4 pb-10 sm:space-y-6">
@@ -35,13 +30,7 @@ export default async function HabitAnalysisPage() {
         subtitle="Compare daily progress and habit streaks."
       />
       <HabitsAdminNav active="analysis" />
-      <HabitAnalysisView
-        days={all.days.slice(-ANALYSIS_DAYS)}
-        habits={all.habits.map((habit) => ({
-          ...habit,
-          marks: habit.marks.slice(-ANALYSIS_DAYS),
-        }))}
-      />
+      <HabitAnalysisView days={analysis.days} habits={analysis.habits} />
     </div>
   );
 }

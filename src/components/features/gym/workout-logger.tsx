@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Pencil } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 
 import { AdminConfirmDialog } from "~/components/admin";
 import { Button, Input, Label } from "~/components/ui";
@@ -15,7 +15,7 @@ import {
   WEIGHT_UNIT,
 } from "~/constants/gym";
 import type { MuscleGroup } from "~/constants/gym";
-import { addDays, formatGymDate, parseGymDate, sessionVolume } from "~/lib/gym";
+import { formatGymDate, parseGymDate, sessionVolume } from "~/lib/gym";
 import { cn } from "~/lib/utils";
 import type {
   ExerciseHistoryEntry,
@@ -292,15 +292,6 @@ export function WorkoutLogger({
       onSelectDate(nextDate);
     },
     [formOpen, hasChanges, onSelectDate, selectedDate],
-  );
-
-  const shiftDate = useCallback(
-    (offset: number) => {
-      requestDateChange(
-        formatGymDate(addDays(parseGymDate(selectedDate), offset)),
-      );
-    },
-    [requestDateChange, selectedDate],
   );
 
   const toggleGroup = useCallback(
@@ -703,75 +694,44 @@ export function WorkoutLogger({
     };
   }, [draft.exercises, existingSession, isToday, pendingConfirm, selectedDate]);
 
+  const showStatus = (existingSession && formOpen) || (formOpen && hasChanges);
+  const hasHeader = !isToday || showStatus;
+
   return (
     <div className="rounded-lg border border-border bg-card/50 p-4 sm:p-5">
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => shiftDate(-1)}
-          disabled={isSaving}
-          aria-label="Previous day"
-          className="size-8 shrink-0 px-0"
-        >
-          <ChevronLeft className="size-4" />
-        </Button>
-
-        <label
-          className={cn(
-            "relative inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 text-sm font-semibold tabular-nums transition-colors hover:bg-muted/40",
-            isSaving && "pointer-events-none opacity-60",
-          )}
-        >
-          {isToday ? "Today" : shortDate(selectedDate)}
-          <span className="sr-only">Pick workout date</span>
-          <input
-            type="date"
-            value={selectedDate}
-            max={today}
-            onChange={(event) => requestDateChange(event.target.value)}
-            onClick={(event) => {
-              const input = event.currentTarget;
-              try {
-                if (typeof input.showPicker === "function") {
-                  input.showPicker();
-                }
-              } catch {
-                // Native picker may already be open or reject the call.
-              }
-            }}
-            disabled={isSaving}
-            aria-label="Workout date"
-            className="absolute inset-0 cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
-          />
-        </label>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => shiftDate(1)}
-          disabled={isSaving || isToday}
-          aria-label="Next day"
-          className="size-8 shrink-0 px-0"
-        >
-          <ChevronRight className="size-4" />
-        </Button>
-        {!isToday ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => requestDateChange(today)}
-            disabled={isSaving}
-            className="h-8 shrink-0 px-2 text-[11px] text-muted-foreground"
-          >
-            Today
-          </Button>
-        ) : null}
-
-        <div className="ml-auto flex items-center gap-1.5">
+      {!isToday ? (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-sm font-semibold">
+              Editing{" "}
+              {parseGymDate(selectedDate).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              New sessions can only be logged today.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {formOpen && hasChanges ? (
+              <span className="text-[11px] text-amber-500">Unsaved</span>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => requestDateChange(today)}
+              disabled={isSaving}
+              className="h-8 shrink-0 px-2 text-[11px] text-muted-foreground"
+            >
+              Today
+            </Button>
+          </div>
+        </div>
+      ) : showStatus ? (
+        <div className="flex items-center justify-end gap-1.5">
           {existingSession && formOpen ? (
             <span className="text-[11px] text-muted-foreground">Editing</span>
           ) : null}
@@ -779,10 +739,13 @@ export function WorkoutLogger({
             <span className="text-[11px] text-amber-500">Unsaved</span>
           ) : null}
         </div>
-      </div>
+      ) : null}
 
       {successMessage ? (
-        <p role="status" className="mt-3 text-xs text-muted-foreground">
+        <p
+          role="status"
+          className={cn("text-xs text-muted-foreground", hasHeader && "mt-3")}
+        >
           {successMessage}
         </p>
       ) : null}
@@ -791,13 +754,24 @@ export function WorkoutLogger({
         <LoggedSessionSummary
           session={existingSession}
           onEdit={() => setFormOpen(true)}
+          className={hasHeader || successMessage ? "mt-4" : undefined}
         />
       ) : isPastEmpty ? (
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p
+          className={cn(
+            "text-sm text-muted-foreground",
+            (hasHeader || successMessage) && "mt-4",
+          )}
+        >
           No session this day.
         </p>
       ) : (
-        <div className="mt-5 space-y-5 pb-28 lg:pb-0">
+        <div
+          className={cn(
+            "space-y-5 pb-28 lg:pb-0",
+            (hasHeader || successMessage) && "mt-5",
+          )}
+        >
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
@@ -976,14 +950,19 @@ function DurationField({
 function LoggedSessionSummary({
   session,
   onEdit,
+  className,
 }: {
   session: WorkoutSession;
   onEdit: () => void;
+  className?: string;
 }) {
   if (session.isRestDay) {
     return (
       <div
-        className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-3"
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-3",
+          className,
+        )}
         style={{
           borderColor: `${GYM_REST_DAY_COLOR}40`,
           backgroundColor: `${GYM_REST_DAY_COLOR}0f`,
@@ -1007,7 +986,12 @@ function LoggedSessionSummary({
   const volume = sessionVolume(session.exercises ?? []);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-3">
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-3",
+        className,
+      )}
+    >
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap gap-1">
           {session.groups.map((group) => (

@@ -44,6 +44,7 @@ struct GymHomeView: View {
             }
         }
         .navigationTitle("Gym")
+        .adminScreenBackground()
     }
 }
 
@@ -73,18 +74,27 @@ struct GymExercisesView: View {
                 }
             }
             if filtered.isEmpty {
-                AdminEmptyState(title: "No exercises", systemImage: "dumbbell", message: "Add an exercise to use it in the workout logger.")
-                    .listRowBackground(Color.clear)
+                AdminUnavailableState(
+                    title: "No exercises",
+                    systemImage: "dumbbell",
+                    message: "Add an exercise to use it in the workout logger."
+                ) {
+                    Button("Add exercise") {
+                        editor = GymExerciseEditorState(exercise: nil)
+                    }
+                    .adminGlassButton(prominent: true)
+                }
+                .listRowBackground(Color.clear)
             }
             ForEach(filtered) { item in
                 Button {
                     editor = GymExerciseEditorState(exercise: item)
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name).foregroundStyle(.primary)
+                        Text(item.name).foregroundStyle(AdminTheme.text)
                         Text("\(item.group.capitalized) · \(item.usageCount == 0 ? "Unused" : "\(item.usageCount) session\(item.usageCount == 1 ? "" : "s")")")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
                 }
                 .swipeActions {
@@ -102,8 +112,12 @@ struct GymExercisesView: View {
             }
             .accessibilityLabel("Add exercise")
         }
+        .scrollContentBackground(.hidden)
         .refreshable { await load() }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&items, key: SnapshotKey.gymCatalog)
+            await load()
+        }
         .sheet(item: $editor) { state in
             GymExerciseEditor(state: state) {
                 editor = nil
@@ -127,16 +141,19 @@ struct GymExercisesView: View {
             .font(.caption.weight(.medium))
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .foregroundStyle(selected ? Color.primary : Color.secondary)
-            .background(selected ? Color.primary.opacity(0.08) : Color.clear, in: Capsule())
-            .overlay {
-                Capsule().stroke(Color.secondary.opacity(0.18), lineWidth: 1)
-            }
+            .foregroundStyle(AdminTheme.text)
+            .background(selected ? Color.accentColor : Color.accentColor.opacity(0.12), in: Capsule())
     }
 
     private func load() async {
-        do { items = try await session.api.get("/api/gym/exercises") }
-        catch { self.error = error.localizedDescription }
+        CachedLoad.hydrateArray(&items, key: SnapshotKey.gymCatalog)
+        do {
+            items = try await session.api.get("/api/gym/exercises")
+            SnapshotStore.save(items, key: SnapshotKey.gymCatalog)
+            error = ""
+        } catch let caught {
+            error = caught.localizedDescription
+        }
     }
 
     private func remove(_ item: GymExercise) async {
@@ -231,46 +248,74 @@ struct GymPhotosView: View {
     @State private var isUploading = false
 
     var body: some View {
-        List {
-            PhotosPicker(isUploading ? "Uploading…" : "Upload photo", selection: $picker, matching: .images)
-                .disabled(isUploading)
-            if isUploading {
-                HStack {
-                    ProgressView()
-                    Text("Preparing the photo for details…")
-                        .foregroundStyle(.secondary)
-                }
-            }
+        Group {
             if photos.isEmpty && !isUploading {
-                AdminEmptyState(title: "No photos yet", systemImage: "camera", message: "Upload a photo, then set its date.")
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(photos) { photo in
-                Button {
-                    draft = GymPhotoDraft(photo: photo, imageUrl: photo.imageUrl, publicId: photo.publicId)
-                } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        RemoteImage(url: URL(string: photo.imageUrl), maxPixel: 720)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 180)
-                            .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Text(AdminDates.displayDay(photo.date))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                AdminUnavailableState(
+                    title: "No photos yet",
+                    systemImage: "camera",
+                    message: error.isEmpty ? "Upload a photo, then set its date." : error
+                ) {
+                    PhotosPicker(selection: $picker, matching: .images) {
+                        Label("Upload photo", systemImage: "photo.badge.plus")
+                            .font(.body.weight(.semibold))
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
                     }
+                    .adminGlassButton(prominent: true)
+                    .disabled(isUploading)
                 }
-                .swipeActions {
-                    Button("Edit") {
-                        draft = GymPhotoDraft(photo: photo, imageUrl: photo.imageUrl, publicId: photo.publicId)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        if isUploading {
+                            AdminUploadStatus(message: "Preparing the photo for details…")
+                        }
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                            ForEach(photos) { photo in
+                                Button {
+                                    draft = GymPhotoDraft(photo: photo, imageUrl: photo.imageUrl, publicId: photo.publicId)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        RemoteImage(url: URL(string: photo.imageUrl), maxPixel: 720)
+                                            .frame(maxWidth: .infinity)
+                                            .frame(height: 160)
+                                            .clipped()
+                                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        Text(AdminDates.displayDay(photo.date))
+                                            .font(.caption.weight(.medium))
+                                            .foregroundStyle(AdminTheme.text)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("Edit") {
+                                        draft = GymPhotoDraft(photo: photo, imageUrl: photo.imageUrl, publicId: photo.publicId)
+                                    }
+                                    Button("Delete", role: .destructive) { deleteTarget = photo }
+                                }
+                            }
+                        }
+                        if !error.isEmpty { Text(error).foregroundStyle(.red) }
                     }
-                    Button("Delete", role: .destructive) { deleteTarget = photo }
+                    .padding(16)
                 }
             }
-            if !error.isEmpty { Text(error).foregroundStyle(.red) }
+        }
+        .adminScreenBackground()
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                PhotosPicker(selection: $picker, matching: .images) {
+                    Image(systemName: "plus")
+                }
+                .disabled(isUploading)
+                .accessibilityLabel("Upload photo")
+            }
         }
         .refreshable { await load() }
-        .task { await load() }
+        .task {
+            CachedLoad.hydrateArray(&photos, key: SnapshotKey.gymPhotos)
+            await load()
+        }
         .onChange(of: picker) { _, item in
             Task { await upload(item) }
         }
@@ -289,8 +334,14 @@ struct GymPhotosView: View {
     }
 
     private func load() async {
-        do { photos = try await session.api.get("/api/gym/photos") }
-        catch let caught { error = caught.localizedDescription }
+        CachedLoad.hydrateArray(&photos, key: SnapshotKey.gymPhotos)
+        do {
+            photos = try await session.api.get("/api/gym/photos")
+            SnapshotStore.save(photos, key: SnapshotKey.gymPhotos)
+            error = ""
+        } catch let caught {
+            error = caught.localizedDescription
+        }
     }
 
     private func upload(_ item: PhotosPickerItem?) async {

@@ -25,6 +25,9 @@
 		B5E42DC50F30CDA6ACEF2D66 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BCD59EA8873F4E3B038D11C /* Models.swift */; };
 		BFA0777C8CC3BD87AD51B290 /* GymViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 127AC81C6D13F8A79243EF6E /* GymViews.swift */; };
 		C8A91E2B4D6F708192A3B4C5 /* GymLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B02F3C5E708192A3B4C5D6 /* GymLogView.swift */; };
+		A7B8C9D0E1F2031425364758 /* SnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9D0E1F203142536475869 /* SnapshotStore.swift */; };
+		C9D0E1F2031425364758697A /* LaunchPrefetch.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F2031425364758697A8B /* LaunchPrefetch.swift */; };
+		E1F2031425364758697A8B9D /* AdminLoading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2031425364758697A8B9C0D /* AdminLoading.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,6 +50,9 @@
 		EB1990052B76652E7CA3CF50 /* AdminDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminDates.swift; sourceTree = "<group>"; };
 		EBD3955D805BDE5CF6CF2978 /* HabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitsView.swift; sourceTree = "<group>"; };
 		EF1373383EC8FCDF555EBEEE /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		B8C9D0E1F203142536475869 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
+		D0E1F2031425364758697A8B /* LaunchPrefetch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchPrefetch.swift; sourceTree = "<group>"; };
+		F2031425364758697A8B9C0D /* AdminLoading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminLoading.swift; sourceTree = "<group>"; };
 		F5BF48AA40CAD7891EB709FC /* Admin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Admin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -64,6 +70,7 @@
 		1B710AF24B42B694779F96E8 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				F2031425364758697A8B9C0D /* AdminLoading.swift */,
 				56EBC2D61D902FF7EA0C52A2 /* DashboardView.swift */,
 				127AC81C6D13F8A79243EF6E /* GymViews.swift */,
 				D9B02F3C5E708192A3B4C5D6 /* GymLogView.swift */,
@@ -107,6 +114,8 @@
 				4BCD59EA8873F4E3B038D11C /* Models.swift */,
 				D1E2F30415263748596A7B8C /* RemoteImage.swift */,
 				15A115F343864617BA2D9DA2 /* SessionStore.swift */,
+				B8C9D0E1F203142536475869 /* SnapshotStore.swift */,
+				D0E1F2031425364758697A8B /* LaunchPrefetch.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -198,6 +207,9 @@
 				B5E42DC50F30CDA6ACEF2D66 /* Models.swift in Sources */,
 				C1D2E3F405162738495A6B7C /* RemoteImage.swift in Sources */,
 				A947E3F4B38376F8F13A296A /* SessionStore.swift in Sources */,
+				A7B8C9D0E1F2031425364758 /* SnapshotStore.swift in Sources */,
+				C9D0E1F2031425364758697A /* LaunchPrefetch.swift in Sources */,
+				E1F2031425364758697A8B9D /* AdminLoading.swift in Sources */,
 				6C90D8350A24E27EB5713368 /* DashboardView.swift in Sources */,
 				BFA0777C8CC3BD87AD51B290 /* GymViews.swift in Sources */,
 				C8A91E2B4D6F708192A3B4C5 /* GymLogView.swift in Sources */,

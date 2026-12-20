@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AdminPageHeader, HabitsAdminNav } from "~/components/admin";
 import { getSession } from "~/lib/auth";
 import { todayGymDate } from "~/lib/gym";
-import { buildHabitAnalysis } from "~/lib/habit-analysis";
+import { analysisStart, buildHabitAnalysis } from "~/lib/habit-analysis";
 import { getHabitHistory } from "~/lib/habit-data";
 import { HabitTracker } from "./habit-tracker";
 
@@ -16,9 +16,11 @@ export default async function HabitsPage() {
   if (!session) notFound();
 
   const today = todayGymDate();
-  const week = buildHabitAnalysis(
-    await getHabitHistory(session.userId, today, 7),
-  );
+  const history = await getHabitHistory(session.userId, today);
+  const week = buildHabitAnalysis({
+    ...history,
+    from: analysisStart(history.habits, today, 7),
+  });
 
   return (
     <div className="space-y-4 pb-10 sm:space-y-6">

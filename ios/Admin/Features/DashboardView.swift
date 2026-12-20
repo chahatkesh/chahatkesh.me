@@ -1,18 +1,34 @@
 import SwiftUI
 
 struct RootTabView: View {
+    @State private var selection = 0
+    @State private var gymOpened = false
+
     var body: some View {
-        TabView {
+        TabView(selection: $selection) {
             NavigationStack { HabitsView() }
                 .tabItem { Label("Habits", systemImage: "checkmark.circle.fill") }
-            NavigationStack { GymHomeView() }
-                .tabItem { Label("Gym", systemImage: "dumbbell.fill") }
+                .tag(0)
+            NavigationStack {
+                if gymOpened {
+                    GymHomeView()
+                } else {
+                    Color.black.ignoresSafeArea()
+                }
+            }
+            .tabItem { Label("Gym", systemImage: "dumbbell.fill") }
+            .tag(1)
             NavigationStack { LogHomeView() }
-                .tabItem { Label("Log", systemImage: "square.and.pencil") }
+                .tabItem { Label("Log", systemImage: "book.pages.fill") }
+                .tag(2)
             NavigationStack { LibraryHomeView() }
                 .tabItem { Label("Library", systemImage: "books.vertical.fill") }
+                .tag(3)
         }
         .adminTabChrome()
+        .onChange(of: selection) { _, value in
+            if value == 1 { gymOpened = true }
+        }
     }
 }
 
@@ -23,18 +39,26 @@ struct LogHomeView: View {
                 NavigationLink {
                     PlacesView()
                 } label: {
-                    Label("Places", systemImage: "mappin.and.ellipse")
+                    AdminDestinationRow(
+                        title: "Places",
+                        subtitle: "Pin visited places on the map",
+                        systemImage: "mappin.and.ellipse"
+                    )
                 }
                 NavigationLink {
                     WatchView()
                 } label: {
-                    Label("Watch", systemImage: "film")
+                    AdminDestinationRow(
+                        title: "Watch",
+                        subtitle: "Log movies and series you watched",
+                        systemImage: "film"
+                    )
                 }
-            } footer: {
-                Text("Pin visited places and keep a watch log.")
             }
         }
         .navigationTitle("Log")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
     }
 }
 
@@ -47,27 +71,47 @@ struct LibraryHomeView: View {
                 NavigationLink {
                     GalleryView()
                 } label: {
-                    Label("Gallery", systemImage: "photo.on.rectangle")
+                    AdminDestinationRow(
+                        title: "Gallery",
+                        subtitle: "Upload and organize public photos",
+                        systemImage: "photo.on.rectangle"
+                    )
                 }
                 NavigationLink {
                     FilesView()
                 } label: {
-                    Label("Files", systemImage: "folder")
+                    AdminDestinationRow(
+                        title: "Files",
+                        subtitle: "Share files with a short link",
+                        systemImage: "folder.fill"
+                    )
                 }
                 NavigationLink {
                     ExperienceView()
                 } label: {
-                    Label("Experience", systemImage: "briefcase")
+                    AdminDestinationRow(
+                        title: "Experience",
+                        subtitle: "Manage highlight images per company",
+                        systemImage: "briefcase.fill"
+                    )
                 }
                 NavigationLink {
                     GistsView()
                 } label: {
-                    Label("Gists", systemImage: "doc.text")
+                    AdminDestinationRow(
+                        title: "Gists",
+                        subtitle: "Write and publish markdown notes",
+                        systemImage: "doc.text.fill"
+                    )
                 }
                 NavigationLink {
                     DiagramsView()
                 } label: {
-                    Label("Diagrams", systemImage: "point.3.connected.trianglepath.dotted")
+                    AdminDestinationRow(
+                        title: "Diagrams",
+                        subtitle: "Publish Mermaid diagrams",
+                        systemImage: "point.3.connected.trianglepath.dotted"
+                    )
                 }
             }
             Section {
@@ -77,6 +121,8 @@ struct LibraryHomeView: View {
             }
         }
         .navigationTitle("Library")
+        .adminScreenBackground()
+        .scrollContentBackground(.hidden)
     }
 }
 
@@ -90,6 +136,7 @@ struct AsyncStateView<Content: View>: View {
         if isLoading {
             ProgressView("Loading")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .adminScreenBackground()
         } else if !error.isEmpty {
             ContentUnavailableView {
                 Label("Could not load", systemImage: "exclamationmark.triangle")
@@ -99,6 +146,7 @@ struct AsyncStateView<Content: View>: View {
                 Button("Try again", action: retry)
                     .adminGlassButton(prominent: true)
             }
+            .adminScreenBackground()
         } else {
             content()
         }

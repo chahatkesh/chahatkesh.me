@@ -167,6 +167,33 @@ export function buildHabitAnalysis({
   };
 }
 
+export const HABIT_ANALYSIS_DAYS = 30;
+
+export function visibleHabitAnalysis(
+  history: {
+    habits: AnalysisHabit[];
+    workouts: WorkoutDay[];
+    today: string;
+    from: string;
+  },
+  today: string,
+): HabitAnalysis {
+  const earliest = analysisStart(history.habits, today, HABIT_ANALYSIS_DAYS);
+  const all = buildHabitAnalysis({
+    ...history,
+    from: history.from < earliest ? history.from : earliest,
+  });
+
+  return {
+    ...all,
+    days: all.days.slice(-HABIT_ANALYSIS_DAYS),
+    habits: all.habits.map((habit) => ({
+      ...habit,
+      marks: habit.marks.slice(-HABIT_ANALYSIS_DAYS),
+    })),
+  };
+}
+
 export function analysisStart(
   habits: Array<{ startedOn: string }>,
   today: string,

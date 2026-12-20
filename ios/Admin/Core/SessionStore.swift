@@ -11,13 +11,16 @@ final class SessionStore: ObservableObject {
 
     let api: APIClient
 
-    static let apiBaseURL = "https://chahatkesh.me"
+    static let apiBaseURL = "https://www.chahatkesh.me"
 
     init() {
         UserDefaults.standard.removeObject(forKey: "admin.apiBaseURL")
         api = APIClient(baseURL: Self.apiBaseURL, token: KeychainStore.readToken())
         isAuthenticated = api.token != nil
         isLocked = isAuthenticated
+        if isAuthenticated {
+            LaunchPrefetch.shared.hydrateFromDisk()
+        }
     }
 
     func restore() async {
@@ -26,6 +29,7 @@ final class SessionStore: ObservableObject {
             isLocked = false
             return
         }
+        LaunchPrefetch.shared.start(api: api)
         do {
             let token = try await api.refreshSession()
             KeychainStore.saveToken(token)
@@ -33,6 +37,11 @@ final class SessionStore: ObservableObject {
         } catch {
             signOutLocally()
         }
+    }
+
+    func prefetchLaunchData() {
+        guard api.token != nil else { return }
+        LaunchPrefetch.shared.start(api: api)
     }
 
     func login(username: String, password: String) async {
@@ -81,5 +90,7 @@ final class SessionStore: ObservableObject {
         api.token = nil
         isAuthenticated = false
         isLocked = false
+        LaunchPrefetch.shared.reset()
+        SnapshotStore.clearAll()
     }
 }

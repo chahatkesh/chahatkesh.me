@@ -12,7 +12,11 @@ struct AdminApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(session)
-                .task { await session.restore() }
+                .preferredColorScheme(.dark)
+                .task {
+                    session.prefetchLaunchData()
+                    await session.restore()
+                }
         }
     }
 }
@@ -30,6 +34,7 @@ struct RootView: View {
                 LoginView()
             }
         }
+        .preferredColorScheme(.dark)
         .animation(.snappy(duration: 0.28), value: session.isAuthenticated)
         .animation(.snappy(duration: 0.28), value: session.isLocked)
     }
@@ -42,16 +47,17 @@ struct LockView: View {
         VStack(spacing: 24) {
             Spacer()
             Image(systemName: "lock.fill")
-                .font(.system(size: 36, weight: .semibold))
-                .foregroundStyle(.tint)
-                .padding(22)
-                .background(.thinMaterial, in: Circle())
+                .font(.system(size: 34, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(Color.accentColor)
+                .padding(24)
+                .background(Color.accentColor.opacity(0.14), in: Circle())
             VStack(spacing: 8) {
                 Text("Admin is locked")
                     .font(.title2.weight(.semibold))
                 Text("Use Face ID or your device passcode to continue.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AdminTheme.text)
                     .multilineTextAlignment(.center)
             }
             if !session.errorMessage.isEmpty {
@@ -73,6 +79,10 @@ struct LockView: View {
             Spacer()
         }
         .padding(28)
-        .task { await session.unlock() }
+        .adminScreenBackground()
+        .task {
+            session.prefetchLaunchData()
+            await session.unlock()
+        }
     }
 }

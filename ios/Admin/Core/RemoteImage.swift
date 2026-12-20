@@ -12,8 +12,14 @@ final class RemoteImageStore {
     private init() {
         cache.countLimit = 48
         cache.totalCostLimit = 12 * 1024 * 1024
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.urlCache = URLCache(memoryCapacity: 4 * 1024 * 1024, diskCapacity: 0)
+        let configuration = URLSessionConfiguration.default
+        let cacheDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("AdminThumbnails", isDirectory: true)
+        configuration.urlCache = URLCache(
+            memoryCapacity: 8 * 1024 * 1024,
+            diskCapacity: 40 * 1024 * 1024,
+            directory: cacheDirectory
+        )
         configuration.requestCachePolicy = .returnCacheDataElseLoad
         configuration.timeoutIntervalForRequest = 20
         session = URLSession(configuration: configuration)
@@ -75,7 +81,7 @@ struct RemoteImage: View {
                 Color.secondary.opacity(0.12)
                     .overlay {
                         Image(systemName: "photo")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AdminTheme.text)
                     }
             } else {
                 Color.secondary.opacity(0.08)

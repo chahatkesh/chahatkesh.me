@@ -88,12 +88,7 @@ export function ExerciseEditor({
   const [query, setQuery] = useState("");
 
   if (groups.length === 0) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        Select a muscle group, then tap an exercise. Last weights fill in
-        automatically.
-      </p>
-    );
+    return null;
   }
 
   const addedIds = new Set(exercises.map((exercise) => exercise.exerciseId));

@@ -23,7 +23,7 @@ struct SessionResponse: Decodable {
     let token: String?
 }
 
-struct HabitListItem: Decodable, Identifiable, Hashable {
+struct HabitListItem: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let startedOn: String
@@ -31,11 +31,11 @@ struct HabitListItem: Decodable, Identifiable, Hashable {
     let locked: Bool
 }
 
-enum HabitMark: String, Decodable {
+enum HabitMark: String, Codable {
     case done, missed, inactive
 }
 
-struct HabitAnalysisRow: Decodable, Identifiable, Hashable {
+struct HabitAnalysisRow: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let fromGym: Bool
@@ -47,7 +47,7 @@ struct HabitAnalysisRow: Decodable, Identifiable, Hashable {
     let marks: [HabitMark]
 }
 
-struct HabitAnalysis: Decodable {
+struct HabitAnalysis: Codable {
     let from: String
     let to: String
     let days: [String]
@@ -61,13 +61,14 @@ struct HabitAnalysis: Decodable {
     let habits: [HabitAnalysisRow]
 }
 
-struct HabitsPayload: Decodable {
+struct HabitsPayload: Codable {
     let today: String
     let week: HabitAnalysis
     let habits: [HabitListItem]
+    let analysis: HabitAnalysis
 }
 
-struct GalleryImage: Decodable, Identifiable, Hashable {
+struct GalleryImage: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let title: String
@@ -79,7 +80,7 @@ struct GalleryImage: Decodable, Identifiable, Hashable {
     let isFeatured: Bool
 }
 
-struct VisitedPlace: Decodable, Identifiable, Hashable {
+struct VisitedPlace: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let name: String
@@ -90,7 +91,7 @@ struct VisitedPlace: Decodable, Identifiable, Hashable {
     let longitude: Double
 }
 
-struct WatchItem: Decodable, Identifiable, Hashable {
+struct WatchItem: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let tmdbId: Int
@@ -133,7 +134,7 @@ struct WorkoutExercise: Codable, Hashable, Identifiable {
     var durationMin: Double?
 }
 
-struct WorkoutSession: Decodable, Identifiable, Hashable {
+struct WorkoutSession: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let date: String
@@ -143,7 +144,7 @@ struct WorkoutSession: Decodable, Identifiable, Hashable {
     let isRestDay: Bool?
 }
 
-struct GymExercise: Decodable, Identifiable, Hashable {
+struct GymExercise: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let name: String
@@ -152,7 +153,7 @@ struct GymExercise: Decodable, Identifiable, Hashable {
     let usageCount: Int
 }
 
-struct ExerciseHistoryEntry: Decodable, Hashable {
+struct ExerciseHistoryEntry: Codable, Hashable {
     let name: String
     let group: String
     let sets: Double?
@@ -164,7 +165,7 @@ struct ExerciseHistoryEntry: Decodable, Hashable {
     let durationMin: Double?
 }
 
-struct GymProgressPhoto: Decodable, Identifiable, Hashable {
+struct GymProgressPhoto: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let date: String
@@ -172,7 +173,7 @@ struct GymProgressPhoto: Decodable, Identifiable, Hashable {
     let publicId: String
 }
 
-struct SharedFile: Decodable, Identifiable, Hashable {
+struct SharedFile: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let fileName: String
@@ -183,7 +184,7 @@ struct SharedFile: Decodable, Identifiable, Hashable {
     let resourceType: String?
 }
 
-struct DiagramItem: Decodable, Identifiable, Hashable {
+struct DiagramItem: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let title: String
@@ -191,7 +192,7 @@ struct DiagramItem: Decodable, Identifiable, Hashable {
     let mermaidCode: String
 }
 
-struct GistItem: Decodable, Identifiable, Hashable {
+struct GistItem: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let title: String
@@ -199,7 +200,7 @@ struct GistItem: Decodable, Identifiable, Hashable {
     let markdownContent: String
 }
 
-struct ExperienceCatalogItem: Decodable, Identifiable, Hashable {
+struct ExperienceCatalogItem: Codable, Identifiable, Hashable {
     var id: String { slug }
     let slug: String
     let employer: String
@@ -330,7 +331,7 @@ enum ExperienceRolesDisplay {
     }
 }
 
-struct ExperienceGalleryImage: Decodable, Identifiable, Hashable {
+struct ExperienceGalleryImage: Codable, Identifiable, Hashable {
     var id: String { _id }
     let _id: String
     let experienceSlug: String
