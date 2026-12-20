@@ -7,12 +7,14 @@ This directory contains Git hooks managed by [Husky](https://typicode.github.io/
 ### pre-commit
 **Runs before every commit**
 - Executes `lint-staged` to format and lint only staged files
+- Runs `update-tech-versions`, formats `src/data/site.tsx`, and stages that file
 - Runs TypeScript type checking if any `.ts` or `.tsx` files are staged
 - Ensures code quality before committing
 
 **Configured checks:**
 - ESLint with automatic fixes
 - Prettier formatting
+- Colophon version sync
 - TypeScript compilation check (conditional)
 
 ### commit-msg
@@ -32,6 +34,8 @@ docs: update README
 
 ### pre-push
 **Runs before pushing to remote**
+- Syncs Colophon versions and YouTube data
+- Fails if `src/data/site.tsx` or `src/data/youtube.ts` is dirty after those syncs
 - Full TypeScript type checking
 - Complete linting of the codebase
 - Code formatting validation

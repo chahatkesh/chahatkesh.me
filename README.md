@@ -145,10 +145,13 @@ src/
 └── config.ts              # Site metadata, SEO, social links, and location
 
 banner/                    # Social banner templates and exported images
-docs/                      # Writing style and cover illustration guides
+docs/                      # Architecture, feature, and writing guides (see docs/README.md)
+ios/                       # Native admin app (see ios/README.md and ios/AGENTS.md)
 public/                    # Static files served from the site root
 scripts/                   # Maintenance scripts (see scripts/README.md)
 ```
+
+Agent instructions live in [`AGENTS.md`](AGENTS.md). Nested `AGENTS.md` files cover `src/`, app routes, admin, API, components, lib, models, writing, iOS, and scripts. If you change the code, update the related Markdown files in the same change.
 
 ## Available Scripts
 

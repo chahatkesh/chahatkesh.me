@@ -40,4 +40,4 @@ Use the same admin username and password as `/admin`. The app stores the session
 
 ## Keep in sync
 
-If the web admin portal changes, update this app in the same change. See `AGENTS.md`.
+If the web admin portal changes, update this app in the same change. The reverse is also required. If you change this app, also update the related Markdown files. See the root [`AGENTS.md`](../AGENTS.md), [`ios/AGENTS.md`](AGENTS.md), and [`docs/ADMIN_PLATFORM.md`](../docs/ADMIN_PLATFORM.md).

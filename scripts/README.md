@@ -1,6 +1,18 @@
 # Scripts
 
-Utility scripts for managing project dates, Colophon versions, and YouTube videos.
+Utility scripts for creating the admin user, managing project dates, Colophon versions, and YouTube videos. Agent notes: [AGENTS.md](AGENTS.md).
+
+## create-admin.ts
+
+Creates an `Admin` user in MongoDB with a bcrypt-hashed password. Needs `.env.local` with `MONGODB_URI`.
+
+```bash
+pnpm create-admin
+```
+
+The script prompts for username and password.
+
+---
 
 ## update-project-dates.mjs
 
@@ -9,7 +21,7 @@ Automatically fetches Git commit dates from GitHub repositories and updates the 
 ### Usage
 
 ```bash
-npm run update-project-dates
+pnpm update-project-dates
 ```
 
 or
@@ -46,7 +58,7 @@ Automatically syncs tech stack versions in `src/data/site.tsx` with the versions
 ### Usage
 
 ```bash
-npm run update-tech-versions
+pnpm update-tech-versions
 ```
 
 or
@@ -65,7 +77,7 @@ Reads `package.json` and updates version numbers for:
 
 ### When to run
 
-- After running `npm install` or `pnpm install`
+- After running `pnpm install`
 - After updating Next.js, React, or TypeScript
 - Before deploying to ensure displayed versions match actual package versions
 - When preparing documentation or release notes
@@ -86,3 +98,25 @@ This runs `update-tech-versions` followed by `update-youtube`.
 - Display format is optimized for readability (e.g., shows "19" instead of "19.2.4" for React)
 - If a package is not found in `package.json`, a warning is displayed but the script continues
 - Updates are made directly to the `techStack` array in `src/data/site.tsx`
+
+---
+
+## update-youtube.mjs
+
+Fetches the channel catalog from the YouTube Data API and writes `src/data/youtube.ts`. Needs `YOUTUBE_API_KEY` and `YOUTUBE_CHANNEL_ID` in `.env.local`. If those are missing, the script exits with an error. Husky pre-push already runs this sync.
+
+```bash
+pnpm update-youtube
+```
+
+or
+
+```bash
+node scripts/update-youtube.mjs
+```
+
+---
+
+## postcss-theme-import.cjs
+
+PostCSS plugin loaded from `postcss.config.mjs`. It scopes vendor `@light-theme-import` stylesheets under `:where([data-theme="light"])` so theme CSS stays isolated. This file is part of the CSS build, not a CLI.
